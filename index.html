@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="western">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeoki 的神谕画卷 · 洛尔西亚 &amp; 妄林</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK v2 (免费云端数据库、图床与安全鉴权) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ==========================================================================
+       1. THEME DESIGN TOKENS
+          western (西方玄金) | eastern (东方绯黑) | retro (羊皮古卷) | minimal (极简白馆)
+       ========================================================================== */
+    :root,
+    [data-theme="western"] {
+      --bg-primary: #07080e;
+      --bg-secondary: #10121e;
+      --bg-card: rgba(18, 20, 32, 0.84);
+      --bg-hero: radial-gradient(circle at 30% 35%, rgba(245, 208, 97, 0.16) 0%, rgba(16, 18, 34, 0.92) 48%, #07080e 100%);
+      --bg-modal: rgba(6, 7, 12, 0.88);
+      --text-primary: #f6f1e3;
+      --text-secondary: #b5aa93;
+      --accent-main: #f5d061;
+      --accent-strong: #d4af37;
+      --accent-soft: rgba(245, 208, 97, 0.16);
+      --accent-alt: #c83e37;
+      --border-subtle: rgba(245, 208, 97, 0.24);
+      --border-strong: rgba(245, 208, 97, 0.62);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --aura-glow: drop-shadow(0 0 28px rgba(245, 208, 97, 0.52)) drop-shadow(0 0 60px rgba(212, 175, 55, 0.28));
+      --seal-glow: 0 0 24px rgba(245, 208, 97, 0.5);
+    }
+
+    [data-theme="eastern"] {
+      --bg-primary: #080405;
+      --bg-secondary: #16070a;
+      --bg-card: rgba(24, 9, 12, 0.86);
+      --bg-hero: radial-gradient(circle at 30% 38%, rgba(184, 20, 36, 0.34) 0%, rgba(72, 6, 14, 0.72) 42%, #080405 100%);
+      --bg-modal: rgba(8, 3, 4, 0.9);
+      --text-primary: #f7ecec;
+      --text-secondary: #bfa3a6;
+      --accent-main: #ff3347;
+      --accent-strong: #b81424;
+      --accent-soft: rgba(255, 42, 60, 0.18);
+      --accent-alt: #d4af37;
+      --border-subtle: rgba(255, 51, 71, 0.26);
+      --border-strong: rgba(255, 51, 71, 0.68);
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.65);
+      --aura-glow: drop-shadow(0 0 26px rgba(255, 42, 60, 0.58)) drop-shadow(0 0 58px rgba(184, 20, 36, 0.4));
+      --seal-glow: 0 0 26px rgba(255, 42, 60, 0.55);
+    }
+
+    [data-theme="retro"] {
+      --bg-primary: #f3ece0;
+      --bg-secondary: #e8decb;
+      --bg-card: rgba(250, 245, 234, 0.94);
+      --bg-hero: radial-gradient(circle at 30% 35%, rgba(154, 107, 47, 0.16) 0%, rgba(236, 226, 208, 0.92) 55%, #f3ece0 100%);
+      --bg-modal: rgba(28, 24, 20, 0.8);
+      --text-primary: #241e19;
+      --text-secondary: #6e6254;
+      --accent-main: #9a6b2f;
+      --accent-strong: #7d521e;
+      --accent-soft: rgba(154, 107, 47, 0.14);
+      --accent-alt: #b5342b;
+      --border-subtle: rgba(154, 107, 47, 0.28);
+      --border-strong: rgba(154, 107, 47, 0.65);
+      --shadow-card: 0 10px 26px rgba(68, 52, 32, 0.12);
+      --aura-glow: drop-shadow(0 0 20px rgba(154, 107, 47, 0.35));
+      --seal-glow: 0 0 18px rgba(154, 107, 47, 0.35);
+    }
+
+    [data-theme="minimal"] {
+      --bg-primary: #f9f9fb;
+      --bg-secondary: #f0f0f4;
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --bg-hero: radial-gradient(circle at 30% 35%, rgba(140, 115, 68, 0.1) 0%, #f4f4f7 55%, #f9f9fb 100%);
+      --bg-modal: rgba(18, 18, 22, 0.76);
+      --text-primary: #18181b;
+      --text-secondary: #6b6b76;
+      --accent-main: #8c7344;
+      --accent-strong: #6e5932;
+      --accent-soft: rgba(140, 115, 68, 0.12);
+      --accent-alt: #c83e37;
+      --border-subtle: rgba(24, 24, 27, 0.12);
+      --border-strong: rgba(24, 24, 27, 0.36);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --aura-glow: drop-shadow(0 0 16px rgba(140, 115, 68, 0.25));
+      --seal-glow: 0 0 16px rgba(140, 115, 68, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.65s ease, color 0.55s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-sc { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif; }
+    .font-cinzel { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }
+    .font-xiaowei { font-family: "Songti SC", "STSong", "Kaiti SC", "SimSun", Georgia, serif; }
+
+    /* Full-screen Live Particle Canvas */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Glass & Surface Cards */
+    .theme-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.55s ease, border-color 0.4s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* ==========================================================================
+       2. SEAMLESS BLACK-BG PORTRAIT BLENDING & DIVINE AURA
+       ========================================================================== */
+    .portrait-stage {
+      position: relative;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 72%);
+    }
+
+    .portrait-blend-img {
+      mix-blend-mode: lighten;
+      filter: var(--aura-glow);
+      -webkit-mask-image: radial-gradient(ellipse 88% 92% at 50% 48%, #000 68%, transparent 100%);
+      mask-image: radial-gradient(ellipse 88% 92% at 50% 48%, #000 68%, transparent 100%);
+      transition: filter 0.6s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .portrait-blend-img.portrait-blend-off {
+      mix-blend-mode: normal;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+      -webkit-mask-image: none;
+      mask-image: none;
+      border-radius: 1rem;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .spin-slow { animation: spinSlow 26s linear infinite; }
+    .spin-reverse { animation: spinReverse 34s linear infinite; }
+    .pulse-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+
+    /* ==========================================================================
+       3. GALLERY LAYOUTS (Masonry & Grid)
+       ========================================================================== */
+    .gallery-masonry {
+      column-count: 1;
+      column-gap: 1.5rem;
+    }
+    @media (min-width: 640px) { .gallery-masonry { column-count: 2; } }
+    @media (min-width: 1024px) { .gallery-masonry { column-count: 3; } }
+    .gallery-masonry .artwork-item {
+      break-inside: avoid;
+      margin-bottom: 1.5rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .gallery-grid .artwork-thumb-wrap {
+      aspect-ratio: 4 / 3;
+    }
+    .gallery-grid .artwork-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .artwork-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .artwork-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35), 0 0 18px var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       4. LONG-PRESS SECRET CHAMBER (暗格彩蛋)
+       ========================================================================== */
+    .secret-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(12, 10, 16, 0.94) 0%, rgba(5, 4, 8, 0.98) 100%);
+      color: #f6f1e3;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 25;
+      border-radius: 1.25rem;
+    }
+    .secret-overlay.revealed {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .hold-ring-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.32);
+      border-radius: 1.25rem;
+    }
+    .hold-ring-wrap.active {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       5. FLOATING SECRET MENU (星月秘印) & LIKE PARTICLES
+       ========================================================================== */
+    .arcane-trigger {
+      box-shadow: var(--seal-glow);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+    }
+    .arcane-trigger:hover {
+      transform: scale(1.08);
+    }
+    .arcane-panel {
+      transform-origin: bottom right;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .arcane-panel.closed {
+      opacity: 0;
+      transform: scale(0.84) translateY(14px);
+      pointer-events: none;
+    }
+    .arcane-panel.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    @keyframes particleBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+    .burst-dot {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: particleBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ==========================================================================
+       6. CHARACTER EASTER EGG ANIMATIONS (音律之谜 & 醉狐秘闻)
+       ========================================================================== */
+    @keyframes floatOffkeyNote {
+      0% { opacity: 0; transform: translate(0, 0) rotate(-18deg) scale(0.6); }
+      18% { opacity: 1; transform: translate(var(--nx1), -38px) rotate(22deg) scale(1.15); }
+      55% { opacity: 0.95; transform: translate(var(--nx2), -110px) rotate(-26deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--nx3), -200px) rotate(32deg) scale(0.75); }
+    }
+    .egg-note-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-weight: 700;
+      color: #f5d061;
+      text-shadow: 0 0 12px rgba(245, 208, 97, 0.85), 0 0 24px rgba(212, 175, 55, 0.55);
+      animation: floatOffkeyNote 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatWineBubble {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+      20% { opacity: 0.95; transform: translate(var(--wx1), -45px) scale(1.1) rotate(-12deg); }
+      100% { opacity: 0; transform: translate(var(--wx2), -210px) scale(0.85) rotate(18deg); }
+    }
+    .egg-wine-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      text-shadow: 0 0 14px rgba(255, 42, 60, 0.85);
+      animation: floatWineBubble 2.2s ease-out forwards;
+    }
+
+    @keyframes tipsySway {
+      0% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-2.4deg) translateX(-4px); }
+      45% { transform: rotate(2.2deg) translateX(5px); }
+      70% { transform: rotate(-1.5deg) translateX(-3px); }
+      100% { transform: rotate(0deg) translateX(0); }
+    }
+    .tipsy-sway {
+      animation: tipsySway 1.15s ease-in-out;
+    }
+
+    .stage-mini-egg {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .stage-mini-egg:hover {
+      transform: scale(1.15) rotate(-8deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+  </style>
+</head>
+<body class="relative">
+  <!-- Full-Screen Live Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- Admin-Only Floating Bar (Only visible after Zeoki logs in) -->
+  <div id="adminFloatingBar" class="hidden fixed bottom-6 left-6 z-50 items-center gap-2 px-4 py-2 rounded-full backdrop-blur-md shadow-xl" style="background: rgba(10, 10, 16, 0.88); border: 1.5px solid var(--accent-main);">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="adminModeBadge" class="text-xs font-serif-sc" style="color: var(--accent-main);">管理员已登录</span>
+    <button id="openAdminBarBtn" type="button" class="px-3 py-1 rounded-full text-xs text-white cursor-pointer" style="background: var(--accent-strong);">管理后台</button>
+  </div>
+
+  <!-- ==========================================================================
+       HEADER: ARTIST PROFILE BAR (Zeoki · 隐藏暗门：连点名字 5 次开启后台)
+       ========================================================================== -->
+  <header class="relative z-20 border-b backdrop-blur-md" style="border-color: var(--border-subtle); background-color: var(--bg-card);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Artist Identity (Secret 5-tap trigger on avatar/name) -->
+      <div class="flex items-center gap-3.5">
+        <div id="secretAdminTriggerAvatar" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 relative select-none cursor-default" style="border: 1.5px solid var(--accent-main); background: var(--accent-soft);">
+          <span class="font-cinzel font-bold text-lg" style="color: var(--accent-main);">Z</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerArtistName" class="font-cinzel text-xl sm:text-2xl font-bold tracking-wider select-none cursor-default">Zeoki</h1>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-serif-sc" style="background: var(--accent-soft); color: var(--accent-main); border: 1px solid var(--border-subtle);">原创角色与插画馆</span>
+          </div>
+          <p id="headerArtistBio" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">我是一个正在努力的小画手</p>
+        </div>
+      </div>
+
+      <!-- Contact Email One-Click Copy & Quick Nav -->
+      <div class="flex items-center flex-wrap gap-2.5">
+        <button id="copyEmailHeaderBtn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer hover:opacity-90" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+          <span style="color: var(--accent-main);">✉</span>
+          <span id="headerArtistEmail" class="font-mono">1731298585@qq.com</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-main);">复制</span>
+        </button>
+        <a href="#derivativeSection" class="px-3.5 py-1.5 rounded-full text-xs font-serif-sc transition-all" style="border: 1px solid var(--border-subtle); color: var(--text-primary); background: var(--accent-soft);">衍生与互动 ↓</a>
+        <a href="#gallerySection" class="px-3.5 py-1.5 rounded-full text-xs font-serif-sc transition-all" style="border: 1px solid var(--border-strong); color: var(--accent-main);">作品画卷 ↓</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       HERO STAGE: DUAL-THEME FEATURED CHARACTER SHOWCASE (洛尔西亚 / 妄林)
+       ========================================================================== -->
+  <section id="heroStage" class="relative z-10 overflow-hidden border-b transition-all duration-700" style="background: var(--bg-hero); border-color: var(--border-subtle);">
+    <!-- Decorative Background Motifs -->
+    <div id="motifWestern" class="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700 opacity-100">
+      <svg class="absolute -left-24 top-1/2 -translate-y-1/2 w-[540px] h-[540px] opacity-20 spin-slow" viewBox="0 0 400 400" fill="none" stroke="#f5d061">
+        <circle cx="200" cy="200" r="185" stroke-width="1" stroke-dasharray="6 6" />
+        <circle cx="200" cy="200" r="150" stroke-width="1.4" />
+        <circle cx="200" cy="200" r="105" stroke-width="0.8" stroke-dasharray="3 4" />
+        <polygon points="200,25 232,168 375,200 232,232 200,375 168,232 25,200 168,168" stroke-width="1.2" fill="rgba(245,208,97,0.06)" />
+      </svg>
+    </div>
+
+    <div id="motifEastern" class="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700 opacity-0">
+      <svg class="absolute -left-16 top-1/2 -translate-y-1/2 w-[520px] h-[520px] opacity-30 pulse-glow" viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="145" fill="url(#crimsonSun)" />
+        <circle cx="200" cy="200" r="168" stroke="#ff3347" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.6" />
+        <path d="M40 310 Q110 265 180 295 T340 285" stroke="#ff3347" stroke-width="2" opacity="0.5" fill="none" />
+        <defs>
+          <radialGradient id="crimsonSun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff2a3c" stop-opacity="0.7" />
+            <stop offset="65%" stop-color="#8a0a18" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#080405" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
+      <!-- Character Switcher Tabs -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+        <button id="switchLoersiaBtn" class="px-5 py-2.5 rounded-full text-sm font-serif-sc font-semibold tracking-wider transition-all cursor-pointer flex items-center gap-2">
+          <span>✦</span>
+          <span id="switchLoersiaLabel">洛尔西亚 · 西方神域</span>
+        </button>
+        <button id="switchWanglinBtn" class="px-5 py-2.5 rounded-full text-sm font-serif-sc font-semibold tracking-wider transition-all cursor-pointer flex items-center gap-2">
+          <span>❖</span>
+          <span id="switchWanglinLabel">妄林 · 东方妖境</span>
+        </button>
+      </div>
+
+      <!-- Dual-Column Character Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: Portrait Stage with Long-Press Secret Chamber -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div id="heroPortraitHoldArea" class="portrait-stage portrait-light-frame relative w-full max-w-md min-h-[420px] sm:min-h-[520px] flex items-center justify-center p-4 select-none cursor-pointer">
+            <!-- Rotating Back Halo SVG -->
+            <svg id="heroBackHalo" class="absolute w-72 h-72 sm:w-96 sm:h-96 opacity-45 spin-reverse pointer-events-none" viewBox="0 0 300 300" fill="none" stroke="currentColor" style="color: var(--accent-main);">
+              <circle cx="150" cy="150" r="136" stroke-width="1" stroke-dasharray="5 5" />
+              <circle cx="150" cy="150" r="110" stroke-width="1.2" opacity="0.7" />
+              <polygon points="150,18 172,128 282,150 172,172 150,282 128,172 18,150 128,128" stroke-width="1" opacity="0.55" />
+            </svg>
+
+            <!-- Character Portrait Image -->
+            <img id="heroPortraitImg" src="角色_洛尔西亚 .jpg" alt="角色立绘" class="portrait-blend-img relative z-10 max-h-[460px] sm:max-h-[540px] w-auto object-contain pointer-events-none select-none" />
+
+            <!-- Stage Corner Mini-Egg Trigger -->
+            <button id="stageMiniEggBtn" type="button" title="发现角色隐藏彩蛋" class="stage-mini-egg absolute top-4 right-4 z-20 w-10 h-10 rounded-full flex items-center justify-center text-lg cursor-pointer backdrop-blur-md pulse-glow" style="background: rgba(10, 9, 14, 0.72); border: 1px solid var(--accent-main); color: var(--accent-main); box-shadow: var(--seal-glow);">
+              ♪
+            </button>
+
+            <!-- Stylized Placeholder -->
+            <div id="heroPlaceholderOverlay" class="hidden relative z-10 flex-col items-center justify-center text-center px-6 py-10 rounded-2xl max-w-xs" style="background: rgba(10, 9, 14, 0.55); border: 1px dashed var(--border-strong); backdrop-filter: blur(6px);">
+              <svg class="w-16 h-16 mb-3 opacity-80" viewBox="0 0 64 64" fill="none" stroke="currentColor" style="color: var(--accent-main);">
+                <circle cx="32" cy="22" r="10" stroke-width="1.5" />
+                <path d="M16 54 C16 40 23 34 32 34 C41 34 48 40 48 54" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M32 4 L34 10 L40 12 L34 14 L32 20 L30 14 L24 12 L30 10 Z" fill="currentColor" opacity="0.5" />
+              </svg>
+              <p class="font-serif-sc text-sm font-semibold mb-1.5" style="color: var(--accent-main);">角色立绘待上传</p>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">画手登录后台后，可在「主角管理」中上传正式立绘</p>
+            </div>
+
+            <!-- Admin-Only Quick Portrait Import & Blend Toolbar (Hidden for visitors!) -->
+            <div id="heroImportToolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 items-center gap-2 px-2.5 py-1.5 rounded-full backdrop-blur-md shadow-lg whitespace-nowrap" style="background: rgba(8, 8, 14, 0.82); border: 1px solid var(--border-strong);">
+              <input id="heroLocalFileInput" type="file" accept="image/*" class="hidden" />
+              <button id="heroImportBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-serif-sc font-medium cursor-pointer transition-transform active:scale-95" style="background: var(--accent-strong); color: #fff;">
+                <span>🖼️</span>
+                <span>快捷换立绘</span>
+              </button>
+              <button id="heroBlendToggleBtn" type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-serif-sc cursor-pointer transition-colors" style="background: var(--accent-soft); color: var(--accent-main); border: 1px solid var(--border-subtle);">
+                <span>黑底融合: 开</span>
+              </button>
+            </div>
+
+            <!-- Long-Press Magic Seal Ring (1.5s) -->
+            <div id="heroHoldRingWrap" class="hold-ring-wrap">
+              <div class="relative w-32 h-32 flex items-center justify-center">
+                <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.2)" stroke-width="4" fill="rgba(8,8,12,0.65)" />
+                  <circle id="heroHoldCircle" cx="60" cy="60" r="52" stroke="var(--accent-main)" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-[#f6f1e3]">
+                  <span id="heroHoldLabel" class="font-serif-sc text-xs tracking-widest" style="color: var(--accent-main);">唤醒暗格</span>
+                  <span id="heroHoldPercent" class="font-cinzel text-sm font-bold mt-0.5">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Revealed Secret Chamber Panel -->
+            <div id="heroSecretOverlay" class="secret-overlay">
+              <div class="rounded-2xl p-6 max-w-sm w-full" style="border: 1px solid var(--accent-main); background: rgba(10, 8, 14, 0.92); box-shadow: 0 0 28px var(--accent-soft);">
+                <div class="flex items-center justify-center gap-2 mb-3">
+                  <span class="h-px w-6" style="background: var(--accent-main);"></span>
+                  <span id="heroSecretTitle" class="font-serif-sc text-sm tracking-[0.2em]" style="color: var(--accent-main);">暗格 · 锁链低语</span>
+                  <span class="h-px w-6" style="background: var(--accent-main);"></span>
+                </div>
+                <p id="heroSecretText" class="font-serif-sc text-sm leading-relaxed text-[#f6f1e3]/95 mb-5"></p>
+                <button id="closeHeroSecretBtn" class="px-5 py-1.5 rounded-full text-xs font-serif-sc tracking-widest cursor-pointer" style="border: 1px solid var(--accent-main); color: var(--accent-main);">
+                  合上暗格
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs mt-2 tracking-wider text-center" style="color: var(--accent-main);">
+            ✦ 长按角色立绘 1.5 秒，开启专属「暗格」秘闻
+          </p>
+        </div>
+
+        <!-- Right: Lore & Story Card -->
+        <div class="lg:col-span-6">
+          <div class="theme-surface rounded-3xl p-6 sm:p-8 backdrop-blur-md relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="heroRealmTag" class="text-xs px-3 py-1 rounded-full font-serif-sc tracking-widest" style="background: var(--accent-soft); color: var(--accent-main); border: 1px solid var(--border-subtle);">
+                西方神域 · 星海圣母
+              </span>
+              <span id="heroEnName" class="font-cinzel text-xs tracking-[0.28em] uppercase" style="color: var(--text-secondary);">
+                LOERSIA
+              </span>
+            </div>
+
+            <h2 id="heroCharName" class="font-xiaowei text-3xl sm:text-4xl font-bold tracking-widest mb-4" style="color: var(--accent-main);">
+              洛尔西亚
+            </h2>
+
+            <div id="heroLoreBody" class="font-serif-sc text-sm sm:text-[15px] leading-loose space-y-3.5 max-h-[340px] overflow-y-auto pr-2" style="color: var(--text-primary);"></div>
+
+            <div class="mt-6 pt-4 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+              <button id="heroLikeBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-transform active:scale-95" style="background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--text-primary);">
+                <span id="heroLikeIcon">🤍</span>
+                <span>为她点亮星辉</span>
+                <span id="heroLikeCount" class="font-cinzel font-bold" style="color: var(--accent-main);">0</span>
+              </button>
+
+              <button id="heroOpenDetailBtn" class="px-4 py-2 rounded-xl text-xs font-serif-sc cursor-pointer transition-opacity hover:opacity-90" style="background: var(--accent-strong); color: #fff;">
+                赏析大图与留墨 💬
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       DERIVATIVE & INTERACTION SECTION (衍生图集 · 角色百态与双神互动)
+       ========================================================================== -->
+  <section id="derivativeSection" class="relative z-10 border-b" style="border-color: var(--border-subtle); background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.14) 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-7">
+        <div>
+          <div class="font-cinzel text-xs tracking-[0.28em] uppercase mb-1" style="color: var(--accent-main);">DERIVATIVE &amp; INTERACTION</div>
+          <h2 class="font-serif-sc text-2xl sm:text-3xl font-bold tracking-wider">衍生图集 · 角色百态与双神互动</h2>
+          <p class="text-xs sm:text-sm mt-1.5" style="color: var(--text-secondary);">收录洛尔西亚与妄林各自的日常衍生、草稿设定，以及二人并肩同行的高光互动画面</p>
+        </div>
+
+        <!-- Admin-Only Quick Derivative Import (Hidden for visitors!) -->
+        <div id="quickDerivImportWrap" class="hidden flex-wrap items-center gap-2.5">
+          <input id="quickDerivFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="quickDerivImportBtn" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-serif-sc font-medium cursor-pointer transition-transform active:scale-95" style="background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent-main);">
+            <span>＋</span>
+            <span>快捷上传衍生图</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="derivativeTabBar" class="flex flex-wrap items-center gap-2 mb-7"></div>
+      <div id="derivativeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div id="emptyDerivativeState" class="hidden text-center py-14 rounded-2xl theme-surface">
+        <p class="font-serif-sc text-base mb-1">该分类下暂无衍生图</p>
+        <p class="text-xs" style="color: var(--text-secondary);">敬请期待 Zeoki 带来更多新作 ✦</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       ARTWORK GALLERY SECTION (Zeoki 的作品画卷)
+       ========================================================================== -->
+  <main id="gallerySection" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-28">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+      <div>
+        <div class="font-cinzel text-xs tracking-[0.28em] uppercase mb-1" style="color: var(--accent-main);">ZEOKI PORTFOLIO</div>
+        <h2 class="font-serif-sc text-2xl sm:text-3xl font-bold tracking-wider">Zeoki 的作品画卷</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div id="categoryBar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center p-1 rounded-xl" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+          <button id="btnLayoutMasonry" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all">错落瀑布流</button>
+          <button id="btnLayoutGrid" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all">整齐展墙</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="galleryContainer" class="gallery-masonry"></div>
+
+    <div id="emptyGalleryState" class="hidden text-center py-16 rounded-2xl theme-surface">
+      <p class="font-serif-sc text-base mb-1">此分类下暂无作品</p>
+      <p class="text-xs" style="color: var(--text-secondary);">敬请期待 Zeoki 的更多灵感与新作 ✦</p>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       FLOATING SECRET MENU (星月秘印 · 公开访客菜单，已移除后台按钮)
+       ========================================================================== -->
+  <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div id="arcanePanel" class="arcane-panel closed theme-surface rounded-2xl p-3 w-64 backdrop-blur-md" style="border-color: var(--border-strong);">
+      <div class="flex items-center justify-between px-2 pb-2 mb-2 border-b" style="border-color: var(--border-subtle);">
+        <span class="font-serif-sc text-xs tracking-widest font-semibold" style="color: var(--accent-main);">✦ 星月秘印 · 彩蛋机关</span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <button id="menuCharEggBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition-all hover:brightness-110 cursor-pointer" style="background: var(--accent-soft); border: 1px solid var(--border-strong);">
+          <div class="flex items-center gap-2.5">
+            <span id="menuCharEggIcon" class="text-base">♪</span>
+            <div>
+              <div id="menuCharEggTitle" class="font-serif-sc font-semibold leading-tight" style="color: var(--accent-main);">秘密彩蛋 · 音律之谜</div>
+              <div id="menuCharEggSub" class="text-[11px]" style="color: var(--text-secondary);">洛尔西亚的隐藏小秘密</div>
+            </div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded text-white" style="background: var(--accent-strong);">专属</span>
+        </button>
+
+        <button id="menuAllianceBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition-colors hover:bg-white/10 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">✨</span>
+            <div>
+              <div class="font-serif-sc font-medium leading-tight">双神结盟</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">金红双色粒子 · 逃离天庭</div>
+            </div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-main);">彩蛋</span>
+        </button>
+
+        <button id="menuArtistCardBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition-colors hover:bg-white/10 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">🎨</span>
+            <div>
+              <div class="font-serif-sc font-medium leading-tight">画手名片 · Zeoki</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">个人简介与联系邮箱</div>
+            </div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-main);">查看</span>
+        </button>
+
+        <button id="menuThemeCycleBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm transition-colors hover:bg-white/10 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">🌓</span>
+            <div>
+              <div class="font-serif-sc font-medium leading-tight">画境滤镜</div>
+              <div id="menuThemeLabel" class="text-[11px]" style="color: var(--text-secondary);">当前：西方玄金</div>
+            </div>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-main);">切换</span>
+        </button>
+      </div>
+    </div>
+
+    <button id="arcaneSealBtn" aria-label="开启星月秘印菜单" class="arcane-trigger relative w-14 h-14 rounded-full flex items-center justify-center cursor-pointer pulse-glow" style="background: var(--bg-card); border: 1.5px solid var(--accent-main);">
+      <svg class="w-10 h-10 spin-slow" viewBox="0 0 64 64" fill="none" stroke="currentColor" style="color: var(--accent-main);">
+        <circle cx="32" cy="32" r="27" stroke-width="1.2" stroke-dasharray="3 3" />
+        <path d="M32 6 L37 26 L58 32 L37 38 L32 58 L27 38 L6 32 L27 26 Z" stroke-width="1.2" fill="rgba(245,208,97,0.14)" />
+        <circle cx="32" cy="32" r="4.5" fill="var(--accent-alt)" stroke="none" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: ARTWORK LIGHTBOX + LIKES & COMMENTS
+       ========================================================================== -->
+  <div id="artworkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 backdrop-blur-md" style="background: var(--bg-modal);">
+    <div class="theme-surface rounded-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col lg:flex-row relative">
+      <button id="closeArtworkModal" class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full flex items-center justify-center text-lg cursor-pointer" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid var(--border-strong);">✕</button>
+
+      <div class="lg:w-3/5 relative bg-[#070609] flex flex-col items-center justify-center min-h-[300px] sm:min-h-[420px] select-none overflow-hidden">
+        <div id="modalHoldArea" class="relative w-full h-full flex items-center justify-center p-4 cursor-pointer">
+          <img id="modalArtworkImg" src="" alt="" class="max-h-[60vh] lg:max-h-[76vh] w-auto max-w-full object-contain rounded-xl pointer-events-none select-none" />
+
+          <div id="modalHoldRingWrap" class="hold-ring-wrap">
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <svg class="w-28 h-28 -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.2)" stroke-width="4" fill="rgba(8,8,12,0.65)" />
+                <circle id="modalHoldCircle" cx="60" cy="60" r="52" stroke="var(--accent-main)" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+              </svg>
+              <span id="modalHoldPercent" class="absolute font-cinzel text-sm font-bold text-white">0%</span>
+            </div>
+          </div>
+
+          <div id="modalSecretOverlay" class="secret-overlay">
+            <div class="rounded-2xl p-6 max-w-md w-full" style="border: 1px solid var(--accent-main); background: rgba(10,8,14,0.94);">
+              <div class="font-serif-sc text-sm tracking-widest mb-3" style="color: var(--accent-main);">✦ 作品暗格 · 创作秘闻 ✦</div>
+              <p id="modalSecretText" class="font-serif-sc text-sm leading-relaxed text-[#f6f1e3] mb-5"></p>
+              <button id="closeModalSecretBtn" class="px-5 py-1.5 rounded-full text-xs cursor-pointer" style="border: 1px solid var(--accent-main); color: var(--accent-main);">合上暗格</button>
+            </div>
+          </div>
+        </div>
+        <div class="w-full py-2 text-center text-xs" style="background: rgba(0,0,0,0.5); color: var(--accent-main);">✦ 长按画作 1.5 秒，开启隐藏暗格</div>
+      </div>
+
+      <div class="lg:w-2/5 flex flex-col max-h-[50vh] lg:max-h-[92vh] border-t lg:border-t-0 lg:border-l" style="border-color: var(--border-subtle);">
+        <div class="p-5 border-b" style="border-color: var(--border-subtle);">
+          <span id="modalArtworkCat" class="text-[11px] px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-main);"></span>
+          <h3 id="modalArtworkTitle" class="font-serif-sc text-xl font-bold mt-2 mb-2"></h3>
+          <p id="modalArtworkDesc" class="text-xs sm:text-sm leading-relaxed max-h-28 overflow-y-auto mb-4 whitespace-pre-line" style="color: var(--text-secondary);"></p>
+
+          <div class="flex items-center justify-between">
+            <button id="modalLikeBtn" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer transition-transform active:scale-95" style="background: var(--accent-soft); border: 1px solid var(--border-strong);">
+              <span id="modalLikeIcon">🤍</span>
+              <span>赞赏</span>
+              <span id="modalLikeCount" class="font-cinzel font-bold" style="color: var(--accent-main);">0</span>
+            </button>
+            <span class="text-[11px]" style="color: var(--text-secondary);">无需注册即可留墨</span>
+          </div>
+        </div>
+
+        <div id="modalCommentsList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <form id="commentForm" class="p-4 border-t space-y-2" style="border-color: var(--border-subtle); background: var(--bg-secondary);">
+          <input id="commentNickname" type="text" maxlength="20" placeholder="你的昵称（选填，默认：路过的旅人）" class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+          <div class="flex gap-2">
+            <input id="commentContent" type="text" maxlength="240" required placeholder="写下你的观感或鼓励..." class="flex-1 px-3 py-2 rounded-xl text-sm outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-medium text-white cursor-pointer" style="background: var(--accent-strong);">留墨</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: DUAL-GOD ALLIANCE EASTER EGG (天庭逃亡 · 双神结盟)
+       ========================================================================== -->
+  <div id="allianceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-md" style="background: rgba(6, 4, 8, 0.84);">
+    <div class="rounded-3xl max-w-2xl w-full p-6 sm:p-9 relative overflow-hidden text-[#f6f1e3]" style="background: linear-gradient(135deg, rgba(22,18,10,0.95) 0%, rgba(28,8,12,0.96) 100%); border: 1.5px solid #f5d061; box-shadow: 0 0 48px rgba(245,208,97,0.22), 0 0 48px rgba(255,42,60,0.22);">
+      <button id="closeAllianceModal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background: rgba(255,255,255,0.1); color: #f5d061;">✕</button>
+      <div class="text-center mb-5">
+        <div class="font-cinzel text-xs tracking-[0.3em] uppercase text-[#f5d061] mb-1">HIDDEN CHRONICLE · EAST &amp; WEST</div>
+        <h3 class="font-xiaowei text-2xl sm:text-3xl tracking-widest bg-gradient-to-r from-[#f5d061] via-[#fff2c2] to-[#ff3347] bg-clip-text text-transparent">天庭逃亡 · 双神结盟</h3>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="rounded-2xl p-2 bg-black/50 border border-[#f5d061]/40 flex flex-col items-center">
+          <img id="allianceImgLoersia" src="角色_洛尔西亚 .jpg" alt="洛尔西亚" class="h-36 object-contain mix-blend-lighten" />
+          <span id="allianceLabelLoersia" class="font-serif-sc text-xs text-[#f5d061] mt-1">洛尔西亚 · 星海圣母</span>
+        </div>
+        <div class="rounded-2xl p-2 bg-black/50 border border-[#ff3347]/40 flex flex-col items-center">
+          <img id="allianceImgWanglin" src="角色_图片04 .jpg" alt="妄林" class="h-36 object-contain mix-blend-lighten" />
+          <span id="allianceLabelWanglin" class="font-serif-sc text-xs text-[#ff3347] mt-1">妄林 · 断尾妖狐</span>
+        </div>
+      </div>
+
+      <p class="font-serif-sc text-sm leading-loose text-center text-[#f6f1e3]/90 mb-6">
+        当西方的星海圣光与东方的漫天红霞交汇，锁链与断尾不再是宿命的枷锁。<br/>
+        洛尔西亚看穿了天庭的阴谋，而妄林亦在绝境中迎来了唯一的同行者。<br/>
+        此刻，金色星尘与绯红狐火已为你同时点亮——她们结为同盟，冲破天庭，奔向属于自己的自由。
+      </p>
+
+      <div class="text-center">
+        <button id="closeAllianceBtnBottom" class="px-6 py-2 rounded-full text-xs font-serif-sc tracking-widest cursor-pointer" style="background: linear-gradient(90deg, #d4af37, #b81424); color: #fff;">
+          保持双色灵境 · 返回画廊
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: ARTIST PROFILE CARD (Zeoki 画手名片)
+       ========================================================================== -->
+  <div id="artistCardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 backdrop-blur-md" style="background: var(--bg-modal);">
+    <div class="theme-surface rounded-3xl max-w-md w-full p-7 text-center relative" style="border-color: var(--border-strong);">
+      <button id="closeArtistCardModal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--text-secondary);">✕</button>
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-3" style="border: 2px solid var(--accent-main); background: var(--accent-soft);">
+        <span class="font-cinzel text-2xl font-bold" style="color: var(--accent-main);">Z</span>
+      </div>
+      <h3 id="cardArtistName" class="font-cinzel text-2xl font-bold tracking-wider">Zeoki</h3>
+      <p id="cardArtistBio" class="font-serif-sc text-sm mt-2 mb-5 leading-relaxed" style="color: var(--text-secondary);">我是一个正在努力的小画手</p>
+
+      <div class="p-3.5 rounded-2xl mb-5 flex items-center justify-between gap-2" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+        <span id="cardArtistEmail" class="text-xs font-mono truncate">1731298585@qq.com</span>
+        <button id="copyEmailCardBtn" class="px-3 py-1.5 rounded-lg text-xs text-white shrink-0 cursor-pointer" style="background: var(--accent-strong);">一键复制邮箱</button>
+      </div>
+      <p class="text-[11px]" style="color: var(--text-secondary);">感谢你的驻足与喜欢，欢迎随时来信交流约稿或灵感 ✦</p>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: ADMIN LOGIN & DASHBOARD (Zeoki 隐藏专属管理后台)
+       ========================================================================== -->
+  <div id="adminLoginModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 backdrop-blur-md" style="background: var(--bg-modal);">
+    <div class="theme-surface rounded-3xl max-w-sm w-full p-7 relative" style="border-color: var(--border-strong);">
+      <button id="closeAdminLoginModal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--text-secondary);">✕</button>
+      <div class="text-center mb-5">
+        <div class="font-cinzel text-xs tracking-[0.26em] uppercase mb-1" style="color: var(--accent-main);">SECRET GATEKEEPER</div>
+        <h3 class="font-serif-sc text-xl font-bold">Zeoki 专属后台</h3>
+        <p id="adminLoginModeHint" class="text-[11px] mt-1" style="color: var(--text-secondary);">本地演示模式 · 账号 zeoki / 密码 888888</p>
+      </div>
+      <form id="adminLoginForm" class="space-y-3.5">
+        <div>
+          <label id="adminUserLabel" class="block text-xs mb-1" style="color: var(--text-secondary);">管理员账号</label>
+          <input id="adminUserInput" type="text" required placeholder="zeoki" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1" style="color: var(--text-secondary);">密钥</label>
+          <input id="adminPassInput" type="password" required placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+        </div>
+        <button id="adminLoginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-sm font-serif-sc font-medium text-white cursor-pointer mt-2" style="background: var(--accent-strong);">
+          验证进入后台 ✦
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminDashboardModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 backdrop-blur-md" style="background: var(--bg-modal);">
+    <div class="theme-surface rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden" style="border-color: var(--border-strong);">
+      <!-- Dashboard Header -->
+      <div class="p-5 border-b flex items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-serif-sc text-lg font-bold" style="color: var(--accent-main);">🗝️ Zeoki 作品管理后台</h3>
+            <span id="cloudStatusPill" class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-main);">本地演示</span>
+          </div>
+          <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">发布与编辑作品、修改主角立绘与设定、管理留墨与名片</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLogoutBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs cursor-pointer" style="border: 1px solid var(--border-subtle); color: var(--text-secondary);">退出登录</button>
+          <button id="closeAdminDashboard" type="button" class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="color: var(--text-secondary);">✕</button>
+        </div>
+      </div>
+
+      <!-- Dashboard Tabs -->
+      <div class="flex border-b px-5 gap-5 sm:gap-6 text-xs sm:text-sm font-serif-sc overflow-x-auto shrink-0" style="border-color: var(--border-subtle); background: var(--bg-secondary);">
+        <button type="button" data-tab="artworks" class="admin-tab-btn py-3 border-b-2 cursor-pointer transition-colors whitespace-nowrap" style="border-color: var(--accent-main); color: var(--accent-main);">作品管理</button>
+        <button type="button" data-tab="characters" class="admin-tab-btn py-3 border-b-2 cursor-pointer transition-colors whitespace-nowrap" style="border-color: transparent; color: var(--text-secondary);">主角管理</button>
+        <button type="button" data-tab="comments" class="admin-tab-btn py-3 border-b-2 cursor-pointer transition-colors whitespace-nowrap" style="border-color: transparent; color: var(--text-secondary);">访客留墨</button>
+        <button type="button" data-tab="profile" class="admin-tab-btn py-3 border-b-2 cursor-pointer transition-colors whitespace-nowrap" style="border-color: transparent; color: var(--text-secondary);">画手资料</button>
+      </div>
+
+      <!-- Dashboard Content -->
+      <div id="adminDashboardScrollArea" class="p-5 overflow-y-auto flex-1 space-y-6">
+        <!-- Tab 1: Artworks (Publish & Edit) -->
+        <div id="adminTabArtworks" class="space-y-6">
+          <form id="artworkUploadForm" class="p-4 rounded-2xl space-y-3" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+            <div class="flex items-center justify-between gap-2">
+              <div id="artworkFormTitle" class="font-serif-sc text-sm font-semibold" style="color: var(--accent-main);">✦ 发布新作品</div>
+              <span id="artworkEditHint" class="hidden text-[11px] px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-main);">编辑模式 · 不选新图则保留原图</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="artTitleInput" type="text" required placeholder="作品标题" class="px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              <select id="artCategoryInput" class="px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                <option value="西方神域">西方神域</option>
+                <option value="东方妖境">东方妖境</option>
+                <option value="洛尔西亚衍生">洛尔西亚 · 个人衍生</option>
+                <option value="妄林衍生">妄林 · 个人衍生</option>
+                <option value="双神互动">双神互动 · 洛尔西亚×妄林</option>
+                <option value="其他创作">其他创作</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="artFileInput" type="file" accept="image/*" class="px-3 py-1.5 rounded-xl text-xs" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-secondary);" />
+              <input id="artUrlInput" type="text" placeholder="或输入图片链接（选填）" class="px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+            </div>
+            <textarea id="artDescInput" rows="2" placeholder="作品简介或背景故事..." class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+            <textarea id="artSecretInput" rows="2" placeholder="长按 1.5 秒开启的「暗格」彩蛋文案（选填）..." class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+
+            <div class="flex items-center gap-2.5 pt-1">
+              <button id="artworkSubmitBtn" type="submit" class="px-5 py-2 rounded-xl text-xs font-medium text-white cursor-pointer" style="background: var(--accent-strong);">发布至画卷 ✦</button>
+              <button id="cancelEditArtworkBtn" type="button" class="hidden px-4 py-2 rounded-xl text-xs cursor-pointer" style="border: 1px solid var(--border-subtle); color: var(--text-secondary);">取消编辑</button>
+            </div>
+          </form>
+
+          <div>
+            <div class="font-serif-sc text-sm font-semibold mb-3">已发布作品（支持直接编辑与删除）</div>
+            <div id="adminArtworksList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Featured Characters Editor (洛尔西亚 / 妄林) -->
+        <div id="adminTabCharacters" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="adminSelectLoersiaBtn" type="button" class="px-4 py-2 rounded-full text-xs font-serif-sc font-medium cursor-pointer transition-all">✦ 编辑：洛尔西亚</button>
+            <button id="adminSelectWanglinBtn" type="button" class="px-4 py-2 rounded-full text-xs font-serif-sc font-medium cursor-pointer transition-all">❖ 编辑：妄林</button>
+          </div>
+
+          <form id="characterEditForm" class="p-4 rounded-2xl space-y-3.5" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-3 border-b" style="border-color: var(--border-subtle);">
+              <div class="w-20 h-24 rounded-xl bg-black/70 border flex items-center justify-center overflow-hidden shrink-0" style="border-color: var(--border-subtle);">
+                <img id="charPreviewImg" src="" alt="立绘预览" class="w-full h-full object-contain" />
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="text-xs font-serif-sc font-medium" style="color: var(--accent-main);">更换主角立绘（上传本地图片或填写链接）</div>
+                <input id="charFileInput" type="file" accept="image/*" class="w-full px-3 py-1.5 rounded-xl text-xs" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-secondary);" />
+                <input id="charUrlInput" type="text" placeholder="或输入立绘图片链接" class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">角色名称</label>
+                <input id="charNameInput" type="text" required class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              </div>
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">阵营 / 称号标签</label>
+                <input id="charRealmInput" type="text" required class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              </div>
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">英文副标</label>
+                <input id="charEnNameInput" type="text" class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">背景故事（回车换行即可分段）</label>
+              <textarea id="charLoreInput" rows="6" required class="w-full px-3 py-2 rounded-xl text-xs leading-relaxed outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">暗格标题</label>
+                <input id="charSecretTitleInput" type="text" class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] mb-1" style="color: var(--text-secondary);">长按 1.5 秒「暗格」秘闻文案</label>
+                <textarea id="charSecretTextInput" rows="2" class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between flex-wrap gap-2">
+              <span class="text-[11px]" style="color: var(--text-secondary);">保存后将同步更新主页舞台、展廊卡片与双神结盟彩蛋</span>
+              <button id="charSubmitBtn" type="submit" class="px-5 py-2 rounded-xl text-xs font-medium text-white cursor-pointer" style="background: var(--accent-strong);">保存主角设定 ✦</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab 3: Comments -->
+        <div id="adminTabComments" class="hidden space-y-2.5">
+          <div class="font-serif-sc text-sm font-semibold mb-2">全部访客留墨</div>
+          <div id="adminCommentsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Tab 4: Profile -->
+        <div id="adminTabProfile" class="hidden">
+          <form id="profileForm" class="space-y-3.5 max-w-md">
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--text-secondary);">画手名称</label>
+              <input id="profileNameInput" type="text" required class="w-full px-3.5 py-2 rounded-xl text-sm outline-none" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--text-secondary);">一句话简介</label>
+              <input id="profileBioInput" type="text" required class="w-full px-3.5 py-2 rounded-xl text-sm outline-none" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--text-secondary);">联系邮箱</label>
+              <input id="profileEmailInput" type="email" required class="w-full px-3.5 py-2 rounded-xl text-sm outline-none" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+            </div>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-medium text-white cursor-pointer" style="background: var(--accent-strong);">保存资料 ✦</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 5: CHARACTER-SPECIFIC EASTER EGG (洛尔西亚音律之谜 / 妄林醉狐秘闻)
+       ========================================================================== -->
+  <div id="charEggModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 backdrop-blur-md" style="background: rgba(6, 4, 8, 0.82);">
+    <div id="charEggCard" class="rounded-3xl max-w-md w-full p-7 sm:p-8 text-center relative overflow-hidden text-[#f6f1e3] transition-all duration-500">
+      <button id="closeCharEggModal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" style="background: rgba(255,255,255,0.1); color: #f6f1e3;">✕</button>
+
+      <div id="charEggBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-serif-sc tracking-widest mb-4">
+        ✦ 洛尔西亚 · 隐藏彩蛋 ✦
+      </div>
+
+      <div id="charEggEmoji" class="text-4xl mb-3">♪</div>
+
+      <h3 id="charEggHeadline" class="font-xiaowei text-2xl sm:text-[26px] leading-snug tracking-wider mb-3">
+        你知道她其实不会任何乐器吗？
+      </h3>
+
+      <p id="charEggCaption" class="font-serif-sc text-xs sm:text-sm leading-relaxed opacity-85 mb-6">
+        圣母光环拉满，但一碰竖琴就跑调的反差秘闻
+      </p>
+
+      <div id="wanglinToastCounterWrap" class="hidden mb-4">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-serif-sc" style="background: rgba(255, 42, 60, 0.2); border: 1px solid rgba(255, 51, 71, 0.5); color: #ff8a96;">
+          🍶 已敬妄林 <strong id="wanglinToastCount" class="font-cinzel text-sm text-white">0</strong> 杯
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="charEggActionBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-serif-sc font-medium tracking-wider cursor-pointer transition-transform active:scale-95">
+          再听一次跑调圣歌 ♪
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 backdrop-blur-sm" style="background: rgba(0,0,0,0.65);">
+    <div class="theme-surface rounded-2xl max-w-xs w-full p-5 text-center" style="border-color: var(--border-strong);">
+      <p id="confirmMessage" class="font-serif-sc text-sm mb-5"></p>
+      <div class="flex justify-center gap-3">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs cursor-pointer" style="border: 1px solid var(--border-subtle); color: var(--text-secondary);">取消</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs text-white cursor-pointer" style="background: var(--accent-strong);">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       APPLICATION SCRIPT
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       0. 云端配置区（按照《上线指南》把你的 Supabase 密钥粘贴到下面两行即可）
+       ========================================================================== */
+    const SUPABASE_CONFIG = {
+      url: "https://cqscnawsvgycmiycnjjy.supabase.co",
+      anonKey: "sb_publishable_yQN_VRocf32als34Hu-1Tw_2SgDccdA"
+    };
+
+    const CLOUD_ENABLED =
+      typeof window.supabase !== "undefined" &&
+      SUPABASE_CONFIG.url.startsWith("https://") &&
+      !SUPABASE_CONFIG.url.includes("在这里填入") &&
+      SUPABASE_CONFIG.anonKey.length > 20 &&
+      !SUPABASE_CONFIG.anonKey.includes("在这里填入");
+
+    const sb = CLOUD_ENABLED
+      ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+      : null;
+
+    /* --------------------------------------------------------------------------
+       1. FEATURED CHARACTERS & INITIAL DATA
+       -------------------------------------------------------------------------- */
+    const DEFAULT_CHARACTERS = {
+      loersia: {
+        id: "oc-loersia",
+        name: "洛尔西亚",
+        enName: "LOERSIA · THE CELESTIAL MOTHER",
+        realmTag: "西方神域 · 星海圣母",
+        theme: "western",
+        particleMode: "gold",
+        imageUrl: "角色_洛尔西亚 .jpg",
+        secretTitle: "暗格 · 锁链低语",
+        secretText: "加冕之日缠绕在身的金色锁链，既是上帝赐予的束缚，也是她保护内心的最后一道防线。直到遇见妄林，她才第一次听见锁链松动的声音——原来神明，也可以为了某个人违抗天庭。",
+        loreParagraphs: [
+          "洛尔西亚是在西方人类文明成熟后不久诞生在星海的神明之一，与其他神明不同，洛尔西亚并不隶属于任何一个分支，力量也不受外界限制。但是受到天生心魔的影响，诞生以后力量薄弱，加冕为“圣母”那一天，上帝为洛尔西亚附加上控制心魔的锁链，锁链既控制住了洛尔西亚的心魔，也遏止了洛尔西亚的一部分本体，但好处是她的力量不再受到限制。",
+          "加冕为圣母后，受着人类的供奉，救赎他们的罪恶。",
+          "直到有一天，东方有一股力量的觉醒，洛尔西亚的心魔也随之活跃。上帝派洛尔西亚行使东方探查这股力量的来源。",
+          "洛尔西亚在调查的过程中认识了妄林，并且明白她就是这股力量的来源。日渐相处中，二人越发亲密。好景不长，洛尔西亚发现了天庭的阴谋。",
+          "即是为了探查这股力量，也是为了帮助妄林，二人结盟，逃脱天庭。"
+        ]
+      },
+      wanglin: {
+        id: "oc-wanglin",
+        name: "妄林",
+        enName: "WANGLIN · CRIMSON NINE-TAIL",
+        realmTag: "东方妖境 · 断尾天狐",
+        theme: "eastern",
+        particleMode: "crimson",
+        imageUrl: "角色_图片04 .jpg",
+        secretTitle: "暗格 · 断尾残忆",
+        secretText: "文明轮回，容颜与装扮皆可随岁月流转，唯有眼下那对对称的红痣与黑发间的赤色挑染从未褪去。自断一尾时的剧痛她早已不在意——因为从那一刻起，她不再是任人摆布的“天狐”，而是自由的妄林。",
+        loreParagraphs: [
+          "她是这方天地灵气所自然结出的“果”。随着一代文明产生，她就此诞生；文明覆灭，她会陷入沉睡，直到下一个文明诞生，则是新生的她，不过是带有之前的记忆，只是力量、装扮等会随之改变，保留主要特征，如脸上的对称眼下面中红痣、黑发少量红色挑染。",
+          "妄林她一出生，天生异象，烈日祥云，红光漫天，带着极强的力量，是十尾天狐。作为新生的她，并不知道自己该怎么样去做，有着什么样的命运，所以她遇到了一群所谓天上的“神仙”，经历了某些事情，自断一尾，回归天地成为妖狐。"
+        ]
+      }
+    };
+
+    const STORAGE_KEYS = {
+      profile: "zeoki_profile_v1",
+      characters: "zeoki_characters_v1",
+      artworks: "zeoki_artworks_v1",
+      comments: "zeoki_comments_v1",
+      likes: "zeoki_liked_ids_v1"
+    };
+
+    const DEFAULT_PROFILE = {
+      name: "Zeoki",
+      bio: "我是一个正在努力的小画手",
+      email: "1731298585@qq.com"
+    };
+
+    const DEFAULT_ARTWORKS = [
+      {
+        id: "oc-loersia",
+        title: "洛尔西亚 · 星海圣母",
+        category: "西方神域",
+        imageUrl: "角色_洛尔西亚 .jpg",
+        description: DEFAULT_CHARACTERS.loersia.loreParagraphs.join("\n\n"),
+        secretText: DEFAULT_CHARACTERS.loersia.secretText,
+        likes: 28,
+        createdAt: Date.now() - 200000
+      },
+      {
+        id: "oc-wanglin",
+        title: "妄林 · 断尾妖狐",
+        category: "东方妖境",
+        imageUrl: "角色_图片04 .jpg",
+        description: DEFAULT_CHARACTERS.wanglin.loreParagraphs.join("\n\n"),
+        secretText: DEFAULT_CHARACTERS.wanglin.secretText,
+        likes: 34,
+        createdAt: Date.now() - 100000
+      },
+      {
+        id: "deriv-loersia-1",
+        title: "星海私服 · 褪去锁链的午后",
+        category: "洛尔西亚衍生",
+        imageUrl: "https://placehold.co/800x600/121422/f5d061?text=Loersia+Derivative",
+        description: "洛尔西亚的个人衍生插画占位：远离人类祈祷与圣母职责时，她偶尔也会露出难得的松弛神情。",
+        secretText: "其实这张草图原本想画她在弹竖琴，后来想起她根本不会任何乐器，就改成托腮发呆了。",
+        likes: 16,
+        createdAt: Date.now() - 80000
+      },
+      {
+        id: "deriv-wanglin-1",
+        title: "赤月微醺 · 壶中岁月",
+        category: "妄林衍生",
+        imageUrl: "https://placehold.co/800x600/1a070b/ff3347?text=Wanglin+Derivative",
+        description: "妄林的个人衍生插画占位：红光漫天之外，月下独酌的妖狐显得格外慵懒肆意。",
+        secretText: "画这张的时候特意多加了两坛酒，毕竟十尾天狐私底下就是个实打实的酒蒙子。",
+        likes: 21,
+        createdAt: Date.now() - 60000
+      },
+      {
+        id: "deriv-duo-1",
+        title: "双神结盟 · 逃离天庭之夜",
+        category: "双神互动",
+        imageUrl: "https://placehold.co/800x600/170c12/f5d061?text=Loersia+%C3%97+Wanglin",
+        description: "洛尔西亚与妄林的互动衍生插画占位：金色星辉与绯红狐火交织，二人背对天庭追兵，奔向未知的自由。",
+        secretText: "逃跑路上妄林还顺手拎了一壶天庭的仙酿，洛尔西亚一边无奈叹气一边帮她挡住了身后的追光。",
+        likes: 42,
+        createdAt: Date.now() - 40000
+      }
+    ];
+
+    const DEFAULT_COMMENTS = [
+      {
+        id: "c-1",
+        artworkId: "oc-loersia",
+        nickname: "星海旅人",
+        content: "金色锁链和白裙玫瑰的搭配好圣洁！背景故事也好带感！",
+        createdAt: Date.now() - 3600000 * 3
+      },
+      {
+        id: "c-2",
+        artworkId: "oc-wanglin",
+        nickname: "路过的旅人",
+        content: "妄林的狐狸面具和黑红配色太绝了，Zeoki加油画更多！",
+        createdAt: Date.now() - 3600000
+      }
+    ];
+
+    /* --------------------------------------------------------------------------
+       2. STATE MANAGEMENT (Cloud + Local Fallback)
+       -------------------------------------------------------------------------- */
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    const state = {
+      profile: loadJSON(STORAGE_KEYS.profile, DEFAULT_PROFILE),
+      characters: loadJSON(STORAGE_KEYS.characters, DEFAULT_CHARACTERS),
+      artworks: loadJSON(STORAGE_KEYS.artworks, DEFAULT_ARTWORKS),
+      comments: loadJSON(STORAGE_KEYS.comments, DEFAULT_COMMENTS),
+      likedIds: new Set(loadJSON(STORAGE_KEYS.likes, [])),
+      activeCharKey: "loersia",
+      adminEditCharKey: "loersia",
+      editingArtworkId: null,
+      theme: "western",
+      particleMode: "gold",
+      activeCategory: "全部",
+      activeDerivativeTab: "全部衍生",
+      layoutMode: "masonry",
+      selectedArtworkId: null,
+      isAdmin: false,
+      uploadedFile: null,
+      uploadedBase64: "",
+      charUploadedFile: null,
+      charUploadedBase64: "",
+      blendEnabled: true,
+      wanglinToastCount: 0
+    };
+
+    const CATEGORIES = ["全部", "西方神域", "东方妖境", "洛尔西亚衍生", "妄林衍生", "双神互动", "其他创作"];
+    const DERIVATIVE_TABS = [
+      { id: "全部衍生", label: "✦ 全部衍生" },
+      { id: "洛尔西亚衍生", label: "☀ 洛尔西亚 · 个人衍生" },
+      { id: "妄林衍生", label: "❖ 妄林 · 个人衍生" },
+      { id: "双神互动", label: "✨ 双神互动 · 洛尔西亚×妄林" }
+    ];
+    const DERIVATIVE_CAT_SET = new Set(["洛尔西亚衍生", "妄林衍生", "双神互动"]);
+    const THEME_LIST = [
+      { id: "western", label: "西方玄金" },
+      { id: "eastern", label: "东方绯黑" },
+      { id: "retro", label: "羊皮古卷" },
+      { id: "minimal", label: "极简白馆" }
+    ];
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.likes, JSON.stringify([...state.likedIds]));
+        if (!CLOUD_ENABLED) {
+          localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(state.profile));
+          localStorage.setItem(STORAGE_KEYS.characters, JSON.stringify(state.characters));
+          localStorage.setItem(STORAGE_KEYS.artworks, JSON.stringify(state.artworks));
+          localStorage.setItem(STORAGE_KEYS.comments, JSON.stringify(state.comments));
+        }
+      } catch (e) {
+        if (!CLOUD_ENABLED) showToast("本地存储空间已满，建议清理部分大图", "error");
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       2.5 CLOUD HELPERS (SUPABASE STORAGE & DATABASE)
+       -------------------------------------------------------------------------- */
+    function dataUrlToBlob(dataUrl) {
+      const [header, b64] = dataUrl.split(",");
+      const mime = header.match(/:(.*?);/)[1];
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function uploadImageToCloudOrBase64(file, maxDim = 1200, quality = 0.86) {
+      const compressedDataUrl = await compressImageFile(file, maxDim, quality);
+      if (!CLOUD_ENABLED || !sb) return compressedDataUrl;
+
+      const blob = dataUrlToBlob(compressedDataUrl);
+      const filePath = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from("zeoki-media").upload(filePath, blob, {
+        contentType: "image/jpeg",
+        upsert: false
+      });
+      if (error) throw error;
+      const { data } = sb.storage.from("zeoki-media").getPublicUrl(filePath);
+      return data.publicUrl;
+    }
+
+    async function loadCloudData() {
+      if (!CLOUD_ENABLED || !sb) return;
+      try {
+        const [settingsRes, artworksRes, commentsRes] = await Promise.all([
+          sb.from("site_settings").select("*"),
+          sb.from("artworks").select("*").order("created_at", { ascending: false }),
+          sb.from("comments").select("*").order("created_at", { ascending: false })
+        ]);
+
+        if (settingsRes.data && settingsRes.data.length > 0) {
+          settingsRes.data.forEach((row) => {
+            if (row.key === "profile" && row.value) state.profile = row.value;
+            if (row.key === "characters" && row.value) state.characters = row.value;
+          });
+        }
+
+        if (artworksRes.data && artworksRes.data.length > 0) {
+          state.artworks = artworksRes.data.map((r) => ({
+            id: r.id,
+            title: r.title,
+            category: r.category,
+            imageUrl: r.image_url,
+            description: r.description || "",
+            secretText: r.secret_text || "",
+            likes: r.likes || 0,
+            createdAt: Number(r.created_at) || Date.now()
+          }));
+        }
+
+        if (commentsRes.data) {
+          state.comments = commentsRes.data.map((r) => ({
+            id: r.id,
+            artworkId: r.artwork_id,
+            nickname: r.nickname || "路过的旅人",
+            content: r.content,
+            createdAt: Number(r.created_at) || Date.now()
+          }));
+        }
+      } catch (err) {
+        console.error("Cloud fetch error:", err);
+        showToast("云端数据读取失败，请检查 Supabase 配置", "error");
+      }
+    }
+
+    async function cloudUpsertArtwork(art) {
+      if (!CLOUD_ENABLED || !sb) return;
+      const { error } = await sb.from("artworks").upsert({
+        id: art.id,
+        title: art.title,
+        category: art.category,
+        image_url: art.imageUrl,
+        description: art.description,
+        secret_text: art.secretText,
+        likes: art.likes || 0,
+        created_at: art.createdAt || Date.now()
+      });
+      if (error) throw error;
+    }
+
+    async function cloudSaveSetting(key, value) {
+      if (!CLOUD_ENABLED || !sb) return;
+      const { error } = await sb.from("site_settings").upsert({ key, value });
+      if (error) throw error;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. UTILITIES: TOAST, COPY EMAIL, CONFIRM, IMAGE COMPRESS, PARTICLE BURST
+       -------------------------------------------------------------------------- */
+    function showToast(msg, type = "normal") {
+      const box = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-center shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2";
+      el.style.cssText = `background: var(--bg-card); color: var(--text-primary); border: 1px solid ${type === "error" ? "#ff3347" : "var(--accent-main)"};`;
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove("opacity-0", "-translate-y-2"));
+      setTimeout(() => {
+        el.classList.add("opacity-0", "-translate-y-2");
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function compressImageFile(file, maxDim = 1100, quality = 0.86) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const c = document.createElement("canvas");
+            c.width = width;
+            c.height = height;
+            c.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function copyEmailToClipboard() {
+      const textarea = document.createElement("textarea");
+      textarea.value = state.profile.email;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(`已复制 Zeoki 的邮箱：${state.profile.email} ✦`);
+      } catch {
+        showToast("复制失败，请手动复制邮箱", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let confirmResolver = null;
+    function showConfirm(msg) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById("confirmMessage").textContent = msg;
+        const m = document.getElementById("confirmModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+    }
+    document.getElementById("confirmCancelBtn").onclick = () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+      document.getElementById("confirmModal").classList.remove("flex");
+      if (confirmResolver) confirmResolver(false);
+    };
+    document.getElementById("confirmOkBtn").onclick = () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+      document.getElementById("confirmModal").classList.remove("flex");
+      if (confirmResolver) confirmResolver(true);
+    };
+
+    function spawnBurst(x, y) {
+      const colors = state.theme === "eastern"
+        ? ["#ff3347", "#b81424", "#ff8a96", "#f5d061"]
+        : ["#f5d061", "#d4af37", "#fff2c2", "#ff3347"];
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement("div");
+        dot.className = "burst-dot";
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+        const dist = 34 + Math.random() * 44;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 750);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function updateAdminVisibilityUI() {
+      const floatingBar = document.getElementById("adminFloatingBar");
+      const heroToolbar = document.getElementById("heroImportToolbar");
+      const quickDerivWrap = document.getElementById("quickDerivImportWrap");
+      const pill = document.getElementById("cloudStatusPill");
+      const badge = document.getElementById("adminModeBadge");
+
+      if (state.isAdmin) {
+        floatingBar.classList.remove("hidden");
+        floatingBar.classList.add("flex");
+        heroToolbar.classList.remove("hidden");
+        heroToolbar.classList.add("flex");
+        quickDerivWrap.classList.remove("hidden");
+        quickDerivWrap.classList.add("flex");
+      } else {
+        floatingBar.classList.add("hidden");
+        floatingBar.classList.remove("flex");
+        heroToolbar.classList.add("hidden");
+        heroToolbar.classList.remove("flex");
+        quickDerivWrap.classList.add("hidden");
+        quickDerivWrap.classList.remove("flex");
+      }
+
+      if (CLOUD_ENABLED) {
+        pill.textContent = "☁️ 云端已连接";
+        badge.textContent = "☁️ 云端管理员";
+        document.getElementById("adminLoginModeHint").textContent = "☁️ 云端加密鉴权 · 请输入你的管理员邮箱与密码";
+        document.getElementById("adminUserLabel").textContent = "管理员邮箱";
+        document.getElementById("adminUserInput").type = "email";
+        document.getElementById("adminUserInput").placeholder = "1731298585@qq.com";
+      } else {
+        pill.textContent = "本地演示模式";
+        badge.textContent = "本地演示管理员";
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       4. LIVE CANVAS PARTICLE ENGINE
+       -------------------------------------------------------------------------- */
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createParticle(mode) {
+      const isCrimson = mode === "crimson" || (mode === "alliance" && Math.random() > 0.5);
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * (isCrimson ? 0.7 : 0.45),
+        vy: isCrimson ? -(0.45 + Math.random() * 0.95) : -(0.2 + Math.random() * 0.55),
+        size: isCrimson ? 2.2 + Math.random() * 3.8 : 1.8 + Math.random() * 3.2,
+        alpha: 0.25 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        isCrimson,
+        isStar: !isCrimson && Math.random() > 0.62
+      };
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = state.particleMode === "alliance" ? 64 : 42;
+      for (let i = 0; i < count; i++) {
+        particles.push(createParticle(state.particleMode));
+      }
+    }
+
+    function drawFourPointStar(cx, cy, r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r * 2.2);
+      ctx.quadraticCurveTo(cx, cy, cx + r * 2.2, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + r * 2.2);
+      ctx.quadraticCurveTo(cx, cy, cx - r * 2.2, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - r * 2.2);
+      ctx.fill();
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx + Math.sin(p.phase) * 0.25;
+        p.y += p.vy;
+        p.phase += 0.025;
+
+        if (p.y < -20) { p.y = canvas.height + 20; p.x = Math.random() * canvas.width; }
+        if (p.x < -20) p.x = canvas.width + 20;
+        if (p.x > canvas.width + 20) p.x = -20;
+
+        const twinkle = 0.65 + 0.35 * Math.sin(p.phase * 1.5);
+        ctx.save();
+        ctx.globalAlpha = p.alpha * twinkle;
+
+        if (p.isCrimson) {
+          ctx.fillStyle = "#ff2a3c";
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = "#ff2a3c";
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.size * 0.85, p.size * 1.45, Math.sin(p.phase) * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#f5d061";
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = "#f5d061";
+          if (p.isStar) drawFourPointStar(p.x, p.y, p.size);
+          else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    /* --------------------------------------------------------------------------
+       5. RENDERING: PROFILE, HERO CHARACTER STAGE, DERIVATIVES & GALLERY
+       -------------------------------------------------------------------------- */
+    function renderProfile() {
+      document.getElementById("headerArtistName").textContent = state.profile.name;
+      document.getElementById("headerArtistBio").textContent = state.profile.bio;
+      document.getElementById("headerArtistEmail").textContent = state.profile.email;
+
+      document.getElementById("cardArtistName").textContent = state.profile.name;
+      document.getElementById("cardArtistBio").textContent = state.profile.bio;
+      document.getElementById("cardArtistEmail").textContent = state.profile.email;
+
+      document.getElementById("profileNameInput").value = state.profile.name;
+      document.getElementById("profileBioInput").value = state.profile.bio;
+      document.getElementById("profileEmailInput").value = state.profile.email;
+    }
+
+    function syncAllianceModalCharacters() {
+      const l = state.characters.loersia;
+      const w = state.characters.wanglin;
+      document.getElementById("allianceImgLoersia").src = l.imageUrl;
+      document.getElementById("allianceLabelLoersia").textContent = `${l.name} · ${l.realmTag.split("·").pop().trim()}`;
+      document.getElementById("allianceImgWanglin").src = w.imageUrl;
+      document.getElementById("allianceLabelWanglin").textContent = `${w.name} · ${w.realmTag.split("·").pop().trim()}`;
+      document.getElementById("switchLoersiaLabel").textContent = `${l.name} · 西方神域`;
+      document.getElementById("switchWanglinLabel").textContent = `${w.name} · 东方妖境`;
+    }
+
+    function applyTheme(themeId) {
+      state.theme = themeId;
+      document.documentElement.setAttribute("data-theme", themeId);
+      const found = THEME_LIST.find((t) => t.id === themeId);
+      document.getElementById("menuThemeLabel").textContent = `当前：${found ? found.label : themeId}`;
+    }
+
+    function renderHeroCharacter(charKey, shouldSwitchTheme = true) {
+      state.activeCharKey = charKey;
+      const c = state.characters[charKey];
+      const artRecord = state.artworks.find((a) => a.id === c.id);
+
+      if (shouldSwitchTheme) {
+        applyTheme(c.theme);
+        state.particleMode = c.particleMode;
+        initParticles();
+      }
+
+      document.getElementById("motifWestern").style.opacity = charKey === "loersia" ? "1" : "0";
+      document.getElementById("motifEastern").style.opacity = charKey === "wanglin" ? "1" : "0";
+
+      const btnL = document.getElementById("switchLoersiaBtn");
+      const btnW = document.getElementById("switchWanglinBtn");
+      if (charKey === "loersia") {
+        btnL.style.cssText = "background: linear-gradient(135deg, #f5d061, #c99a2e); color: #090a10; box-shadow: 0 0 20px rgba(245,208,97,0.45);";
+        btnW.style.cssText = "background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);";
+      } else {
+        btnW.style.cssText = "background: linear-gradient(135deg, #ff3347, #8a0a18); color: #ffffff; box-shadow: 0 0 20px rgba(255,51,71,0.45);";
+        btnL.style.cssText = "background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);";
+      }
+
+      const imgEl = document.getElementById("heroPortraitImg");
+      const placeholderEl = document.getElementById("heroPlaceholderOverlay");
+
+      imgEl.onload = () => {
+        imgEl.classList.remove("hidden");
+        placeholderEl.classList.add("hidden");
+        placeholderEl.classList.remove("flex");
+      };
+      imgEl.onerror = () => {
+        imgEl.classList.add("hidden");
+        placeholderEl.classList.remove("hidden");
+        placeholderEl.classList.add("flex");
+      };
+      imgEl.src = c.imageUrl;
+      imgEl.classList.toggle("portrait-blend-off", !state.blendEnabled);
+
+      document.getElementById("heroRealmTag").textContent = c.realmTag;
+      document.getElementById("heroEnName").textContent = c.enName;
+      document.getElementById("heroCharName").textContent = c.name;
+      document.getElementById("heroSecretTitle").textContent = c.secretTitle;
+      document.getElementById("heroSecretText").textContent = c.secretText;
+      document.getElementById("heroSecretOverlay").classList.remove("revealed");
+
+      document.getElementById("heroLoreBody").innerHTML = c.loreParagraphs
+        .map((p) => `<p>${escapeHtml(p)}</p>`)
+        .join("");
+
+      const isLiked = state.likedIds.has(c.id);
+      document.getElementById("heroLikeIcon").textContent = isLiked ? "❤️" : "🤍";
+      document.getElementById("heroLikeCount").textContent = artRecord ? artRecord.likes : 0;
+
+      const stageEggBtn = document.getElementById("stageMiniEggBtn");
+      const menuEggIcon = document.getElementById("menuCharEggIcon");
+      const menuEggTitle = document.getElementById("menuCharEggTitle");
+      const menuEggSub = document.getElementById("menuCharEggSub");
+      if (charKey === "loersia") {
+        stageEggBtn.textContent = "♪";
+        stageEggBtn.title = `${c.name}的秘密彩蛋 · 音律之谜`;
+        menuEggIcon.textContent = "♪";
+        menuEggTitle.textContent = "秘密彩蛋 · 音律之谜";
+        menuEggSub.textContent = `${c.name}的隐藏小秘密`;
+      } else {
+        stageEggBtn.textContent = "🍶";
+        stageEggBtn.title = `${c.name}的秘密彩蛋 · 醉狐秘闻`;
+        menuEggIcon.textContent = "🍶";
+        menuEggTitle.textContent = "秘密彩蛋 · 醉狐秘闻";
+        menuEggSub.textContent = `${c.name}的隐藏小秘密`;
+      }
+      syncAllianceModalCharacters();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.activeCategory === cat;
+        return `<button data-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs font-serif-sc cursor-pointer transition-all"
+          style="${active
+            ? "background: var(--accent-strong); color: #fff;"
+            : "background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-subtle);"}"
+        >${cat}</button>`;
+      }).join("");
+
+      bar.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.onclick = () => {
+          state.activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderGallery();
+        };
+      });
+    }
+
+    function renderDerivativeTabs() {
+      const bar = document.getElementById("derivativeTabBar");
+      if (!bar) return;
+      bar.innerHTML = DERIVATIVE_TABS.map((tab) => {
+        const active = state.activeDerivativeTab === tab.id;
+        let activeStyle = "background: var(--accent-strong); color: #fff; box-shadow: 0 0 16px var(--accent-soft);";
+        if (active && tab.id === "洛尔西亚衍生") {
+          activeStyle = "background: linear-gradient(135deg, #f5d061, #c99a2e); color: #090a10; box-shadow: 0 0 18px rgba(245,208,97,0.4);";
+        } else if (active && tab.id === "妄林衍生") {
+          activeStyle = "background: linear-gradient(135deg, #ff3347, #8a0a18); color: #fff; box-shadow: 0 0 18px rgba(255,51,71,0.4);";
+        } else if (active && tab.id === "双神互动") {
+          activeStyle = "background: linear-gradient(135deg, #d4af37, #b81424); color: #fff; box-shadow: 0 0 20px rgba(245,208,97,0.35);";
+        }
+        return `<button data-dtab="${tab.id}" class="px-4 py-2 rounded-full text-xs sm:text-sm font-serif-sc font-medium cursor-pointer transition-all"
+          style="${active ? activeStyle : "background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);"}"
+        >${tab.label}</button>`;
+      }).join("");
+
+      bar.querySelectorAll("[data-dtab]").forEach((btn) => {
+        btn.onclick = () => {
+          state.activeDerivativeTab = btn.dataset.dtab;
+          renderDerivativeTabs();
+          renderDerivativeGallery();
+        };
+      });
+    }
+
+    function renderDerivativeGallery() {
+      const grid = document.getElementById("derivativeGrid");
+      const emptyEl = document.getElementById("emptyDerivativeState");
+      if (!grid || !emptyEl) return;
+
+      const list = state.artworks.filter((a) => {
+        if (!DERIVATIVE_CAT_SET.has(a.category)) return false;
+        if (state.activeDerivativeTab === "全部衍生") return true;
+        return a.category === state.activeDerivativeTab;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      grid.innerHTML = "";
+
+      list.forEach((art) => {
+        const cmtCount = state.comments.filter((c) => c.artworkId === art.id).length;
+        const isLiked = state.likedIds.has(art.id);
+
+        let badgeStyle = "background: rgba(8,8,12,0.78); color: #f5d061; border: 1px solid rgba(245,208,97,0.45);";
+        if (art.category === "妄林衍生") {
+          badgeStyle = "background: rgba(24,6,10,0.82); color: #ff5263; border: 1px solid rgba(255,51,71,0.5);";
+        } else if (art.category === "双神互动") {
+          badgeStyle = "background: linear-gradient(90deg, rgba(212,175,55,0.88), rgba(184,20,36,0.88)); color: #fff; border: 1px solid rgba(245,208,97,0.6);";
+        }
+
+        const card = document.createElement("article");
+        card.className = "artwork-card theme-surface rounded-2xl flex flex-col";
+        card.innerHTML = `
+          <div class="aspect-[4/3] overflow-hidden relative bg-[#070609]">
+            <img src="${art.imageUrl}" alt="${escapeHtml(art.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                 onerror="this.src='https://placehold.co/800x600/121018/f5d061?text=Zeoki'" />
+            <span class="absolute top-3 left-3 text-[11px] px-2.5 py-0.5 rounded-full backdrop-blur-md font-serif-sc" style="${badgeStyle}">
+              ${escapeHtml(art.category)}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif-sc text-base font-semibold mb-1.5 line-clamp-1">${escapeHtml(art.title)}</h3>
+              <p class="text-xs line-clamp-2 mb-3 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(art.description)}</p>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2.5 border-t" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <div class="flex items-center gap-3">
+                <span>${isLiked ? "❤️" : "🤍"} <span class="font-cinzel">${art.likes || 0}</span></span>
+                <span>💬 <span class="font-cinzel">${cmtCount}</span></span>
+              </div>
+              <span style="color: var(--accent-main);">赏析与暗格 ✦</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => openArtworkModal(art.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function updateLayoutButtons() {
+      const container = document.getElementById("galleryContainer");
+      const btnM = document.getElementById("btnLayoutMasonry");
+      const btnG = document.getElementById("btnLayoutGrid");
+      const isMasonry = state.layoutMode === "masonry";
+
+      container.classList.toggle("gallery-masonry", isMasonry);
+      container.classList.toggle("gallery-grid", !isMasonry);
+
+      btnM.style.cssText = isMasonry
+        ? "background: var(--accent-strong); color: #fff;"
+        : "background: transparent; color: var(--text-secondary);";
+      btnG.style.cssText = !isMasonry
+        ? "background: var(--accent-strong); color: #fff;"
+        : "background: transparent; color: var(--text-secondary);";
+    }
+
+    function renderGallery() {
+      const container = document.getElementById("galleryContainer");
+      const emptyEl = document.getElementById("emptyGalleryState");
+      const list = state.activeCategory === "全部"
+        ? state.artworks
+        : state.artworks.filter((a) => a.category === state.activeCategory);
+
+      if (list.length === 0) {
+        container.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      container.innerHTML = "";
+
+      list.forEach((art) => {
+        const cmtCount = state.comments.filter((c) => c.artworkId === art.id).length;
+        const isLiked = state.likedIds.has(art.id);
+        const card = document.createElement("article");
+        card.className = "artwork-item artwork-card theme-surface rounded-2xl";
+        card.innerHTML = `
+          <div class="artwork-thumb-wrap overflow-hidden relative bg-[#070609]">
+            <img src="${art.imageUrl}" alt="${escapeHtml(art.title)}" loading="lazy" class="w-full h-auto block"
+                 onerror="this.src='https://placehold.co/600x450/121018/f5d061?text=Zeoki'" />
+            <span class="absolute top-3 left-3 text-[11px] px-2.5 py-0.5 rounded-full backdrop-blur-md"
+                  style="background: rgba(8,8,12,0.72); color: var(--accent-main); border: 1px solid var(--border-subtle);">
+              ${escapeHtml(art.category)}
+            </span>
+          </div>
+          <div class="p-4">
+            <h3 class="font-serif-sc text-base font-semibold mb-1.5 line-clamp-1">${escapeHtml(art.title)}</h3>
+            <p class="text-xs line-clamp-2 mb-3 leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(art.description)}</p>
+            <div class="flex items-center justify-between text-xs pt-2.5 border-t" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <div class="flex items-center gap-3">
+                <span>${isLiked ? "❤️" : "🤍"} <span class="font-cinzel">${art.likes || 0}</span></span>
+                <span>💬 <span class="font-cinzel">${cmtCount}</span></span>
+              </div>
+              <span style="color: var(--accent-main);">赏析 ✦</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => openArtworkModal(art.id);
+        container.appendChild(card);
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       6. LONG-PRESS HELPER
+       -------------------------------------------------------------------------- */
+    function attachLongPress(areaEl, ringWrapEl, circleEl, percentEl, overlayEl, toastMsg) {
+      const DURATION = 1500;
+      const CIRC = 326.73;
+      let start = 0;
+      let raf = null;
+
+      function cancel() {
+        if (raf) { cancelAnimationFrame(raf); raf = null; }
+        ringWrapEl.classList.remove("active");
+        circleEl.style.strokeDashoffset = CIRC;
+        if (percentEl) percentEl.textContent = "0%";
+      }
+
+      function begin(e) {
+        if (overlayEl.classList.contains("revealed")) return;
+        if (e.type === "mousedown" && e.button !== 0) return;
+        start = performance.now();
+        ringWrapEl.classList.add("active");
+
+        function step(now) {
+          const prog = Math.min((now - start) / DURATION, 1);
+          circleEl.style.strokeDashoffset = CIRC * (1 - prog);
+          if (percentEl) percentEl.textContent = `${Math.round(prog * 100)}%`;
+          if (prog >= 1) {
+            cancel();
+            overlayEl.classList.add("revealed");
+            showToast(toastMsg);
+          } else {
+            raf = requestAnimationFrame(step);
+          }
+        }
+        raf = requestAnimationFrame(step);
+      }
+
+      areaEl.addEventListener("mousedown", begin);
+      areaEl.addEventListener("mouseup", cancel);
+      areaEl.addEventListener("mouseleave", cancel);
+      areaEl.addEventListener("touchstart", begin, { passive: true });
+      areaEl.addEventListener("touchend", cancel);
+      areaEl.addEventListener("touchcancel", cancel);
+    }
+
+    /* --------------------------------------------------------------------------
+       7. ARTWORK LIGHTBOX, LIKES & COMMENTS (Cloud + Local)
+       -------------------------------------------------------------------------- */
+    function openArtworkModal(id) {
+      const art = state.artworks.find((a) => a.id === id);
+      if (!art) return;
+      state.selectedArtworkId = id;
+      document.getElementById("modalSecretOverlay").classList.remove("revealed");
+
+      document.getElementById("modalArtworkImg").src = art.imageUrl;
+      document.getElementById("modalArtworkCat").textContent = art.category;
+      document.getElementById("modalArtworkTitle").textContent = art.title;
+      document.getElementById("modalArtworkDesc").textContent = art.description;
+      document.getElementById("modalSecretText").textContent = art.secretText || "Zeoki 尚未在这幅作品的暗格里留下秘密。";
+
+      const isLiked = state.likedIds.has(art.id);
+      document.getElementById("modalLikeIcon").textContent = isLiked ? "❤️" : "🤍";
+      document.getElementById("modalLikeCount").textContent = art.likes || 0;
+
+      renderModalComments();
+      const m = document.getElementById("artworkModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeArtworkModal() {
+      state.selectedArtworkId = null;
+      const m = document.getElementById("artworkModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function renderModalComments() {
+      const listEl = document.getElementById("modalCommentsList");
+      const list = state.comments.filter((c) => c.artworkId === state.selectedArtworkId);
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs" style="color: var(--text-secondary);">还没有人留墨，来做第一个鼓励 Zeoki 的旅人吧 ✦</div>`;
+        return;
+      }
+      listEl.innerHTML = list.map((c) => {
+        const t = new Date(c.createdAt).toLocaleString("zh-CN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="p-3 rounded-xl text-xs" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+            <div class="flex justify-between mb-1">
+              <span class="font-medium" style="color: var(--accent-main);">${escapeHtml(c.nickname || "路过的旅人")}</span>
+              <span class="text-[10px]" style="color: var(--text-secondary);">${t}</span>
+            </div>
+            <p class="leading-relaxed">${escapeHtml(c.content)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function handleLike(artworkId, btnEl) {
+      const art = state.artworks.find((a) => a.id === artworkId);
+      if (!art) return;
+      if (state.likedIds.has(artworkId)) {
+        showToast("你已经为这幅作品点亮过星辉啦 ✦");
+        return;
+      }
+      const rect = btnEl.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      state.likedIds.add(artworkId);
+      art.likes = (art.likes || 0) + 1;
+      saveLocalState();
+
+      renderGallery();
+      renderDerivativeGallery();
+      renderHeroCharacter(state.activeCharKey, false);
+      if (state.selectedArtworkId === artworkId) {
+        document.getElementById("modalLikeIcon").textContent = "❤️";
+        document.getElementById("modalLikeCount").textContent = art.likes;
+      }
+
+      if (CLOUD_ENABLED && sb) {
+        const { error } = await sb.rpc("increment_artwork_likes", { target_id: artworkId });
+        if (error) console.error("Like sync error:", error);
+      }
+      showToast("感谢你的赞赏 ✦");
+    }
+
+    document.getElementById("heroLikeBtn").onclick = (e) => {
+      handleLike(state.characters[state.activeCharKey].id, e.currentTarget);
+    };
+    document.getElementById("modalLikeBtn").onclick = (e) => {
+      if (state.selectedArtworkId) handleLike(state.selectedArtworkId, e.currentTarget);
+    };
+    document.getElementById("heroOpenDetailBtn").onclick = () => {
+      openArtworkModal(state.characters[state.activeCharKey].id);
+    };
+
+    document.getElementById("commentForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const contentEl = document.getElementById("commentContent");
+      const nickEl = document.getElementById("commentNickname");
+      const content = contentEl.value.trim();
+      if (!content || !state.selectedArtworkId) return;
+
+      const newComment = {
+        id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        artworkId: state.selectedArtworkId,
+        nickname: nickEl.value.trim() || "路过的旅人",
+        content,
+        createdAt: Date.now()
+      };
+
+      if (CLOUD_ENABLED && sb) {
+        const { error } = await sb.from("comments").insert({
+          id: newComment.id,
+          artwork_id: newComment.artworkId,
+          nickname: newComment.nickname,
+          content: newComment.content,
+          created_at: newComment.createdAt
+        });
+        if (error) {
+          showToast("留墨发送失败，请稍后重试", "error");
+          return;
+        }
+      }
+
+      state.comments.unshift(newComment);
+      contentEl.value = "";
+      saveLocalState();
+      renderModalComments();
+      renderGallery();
+      renderDerivativeGallery();
+      showToast("留墨成功，感谢支持 Zeoki ✦");
+    };
+
+    /* --------------------------------------------------------------------------
+       8. SECRET MENU, EASTER EGGS & HIDDEN ADMIN GATEKEEPER
+       -------------------------------------------------------------------------- */
+    function openAdminGate() {
+      const target = state.isAdmin ? "adminDashboardModal" : "adminLoginModal";
+      const m = document.getElementById(target);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      if (state.isAdmin) {
+        renderAdminArtworks();
+        renderAdminComments();
+        loadAdminCharacterForm(state.adminEditCharKey);
+      }
+    }
+
+    // Secret 5-tap trigger on Zeoki name / avatar
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    function handleSecretTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openAdminGate();
+      } else {
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2200);
+      }
+    }
+    document.getElementById("headerArtistName").addEventListener("click", handleSecretTap);
+    document.getElementById("secretAdminTriggerAvatar").addEventListener("click", handleSecretTap);
+    document.getElementById("openAdminBarBtn").onclick = openAdminGate;
+
+    // Also support URL hash #admin
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#admin") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        openAdminGate();
+      }
+    });
+
+    function spawnOffkeyNotes() {
+      const symbols = ["♪", "♫", "♬", "♩", "✦"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "egg-note-float";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${15 + Math.random() * 70}vw`;
+        el.style.top = `${45 + Math.random() * 35}vh`;
+        el.style.fontSize = `${18 + Math.random() * 18}px`;
+        el.style.setProperty("--nx1", `${(Math.random() - 0.5) * 60}px`);
+        el.style.setProperty("--nx2", `${(Math.random() - 0.5) * 110}px`);
+        el.style.setProperty("--nx3", `${(Math.random() - 0.5) * 140}px`);
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+    }
+
+    function spawnCrimsonWineBubbles() {
+      const symbols = ["🍶", "🍷", "🔴", "✦", "❀"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("div");
+        el.className = "egg-wine-float";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${15 + Math.random() * 70}vw`;
+        el.style.top = `${50 + Math.random() * 32}vh`;
+        el.style.fontSize = `${16 + Math.random() * 16}px`;
+        el.style.color = i % 2 === 0 ? "#ff3347" : "#ff8a96";
+        el.style.setProperty("--wx1", `${(Math.random() - 0.5) * 70}px`);
+        el.style.setProperty("--wx2", `${(Math.random() - 0.5) * 120}px`);
+        el.style.animationDelay = `${Math.random() * 0.4}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+      const card = document.getElementById("charEggCard");
+      card.classList.remove("tipsy-sway");
+      void card.offsetWidth;
+      card.classList.add("tipsy-sway");
+    }
+
+    function openCharEggModal(charKey) {
+      const modal = document.getElementById("charEggModal");
+      const card = document.getElementById("charEggCard");
+      const badge = document.getElementById("charEggBadge");
+      const emoji = document.getElementById("charEggEmoji");
+      const headline = document.getElementById("charEggHeadline");
+      const caption = document.getElementById("charEggCaption");
+      const counterWrap = document.getElementById("wanglinToastCounterWrap");
+      const actionBtn = document.getElementById("charEggActionBtn");
+
+      if (charKey === "loersia") {
+        card.style.cssText = "background: linear-gradient(145deg, rgba(22,19,11,0.96) 0%, rgba(12,11,18,0.98) 100%); border: 1.5px solid #f5d061; box-shadow: 0 0 42px rgba(245,208,97,0.3);";
+        badge.style.cssText = "background: rgba(245,208,97,0.16); border: 1px solid rgba(245,208,97,0.5); color: #f5d061;";
+        badge.textContent = `✦ ${state.characters.loersia.name} · 音律之谜 ✦`;
+        emoji.textContent = "♪";
+        emoji.style.color = "#f5d061";
+        headline.textContent = "你知道她其实不会任何乐器吗？";
+        headline.style.color = "#f5d061";
+        caption.textContent = "圣母光环拉满，但一碰竖琴就跑调的反差秘闻";
+        counterWrap.classList.add("hidden");
+        actionBtn.textContent = "再听一次跑调圣歌 ♪";
+        actionBtn.style.cssText = "background: linear-gradient(135deg, #f5d061, #c99a2e); color: #090a10; box-shadow: 0 0 18px rgba(245,208,97,0.45);";
+        actionBtn.onclick = () => {
+          spawnOffkeyNotes();
+          showToast("♪ 叮咚——（好像又弹跑调了！）");
+        };
+        spawnOffkeyNotes();
+      } else {
+        card.style.cssText = "background: linear-gradient(145deg, rgba(32,7,11,0.96) 0%, rgba(10,4,6,0.98) 100%); border: 1.5px solid #ff3347; box-shadow: 0 0 44px rgba(255,42,60,0.34);";
+        badge.style.cssText = "background: rgba(255,42,60,0.18); border: 1px solid rgba(255,51,71,0.55); color: #ff6b78;";
+        badge.textContent = `❖ ${state.characters.wanglin.name} · 醉狐秘闻 ❖`;
+        emoji.textContent = "🍶";
+        emoji.style.color = "#ff3347";
+        headline.textContent = "你知道她其实是一个酒蒙子吗？";
+        headline.style.color = "#ff5263";
+        caption.textContent = "红光漫天的十尾天狐，私底下其实是个贪杯小酒鬼";
+        counterWrap.classList.remove("hidden");
+        document.getElementById("wanglinToastCount").textContent = state.wanglinToastCount;
+        actionBtn.textContent = `再敬${state.characters.wanglin.name}一杯 🍶`;
+        actionBtn.style.cssText = "background: linear-gradient(135deg, #ff3347, #9e0d1c); color: #ffffff; box-shadow: 0 0 18px rgba(255,51,71,0.45);";
+        actionBtn.onclick = () => {
+          state.wanglinToastCount += 1;
+          document.getElementById("wanglinToastCount").textContent = state.wanglinToastCount;
+          spawnCrimsonWineBubbles();
+          showToast(`🍶 已敬${state.characters.wanglin.name}第 ${state.wanglinToastCount} 杯，妖狐微醺中~`);
+        };
+        spawnCrimsonWineBubbles();
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function toggleArcaneMenu() {
+      const p = document.getElementById("arcanePanel");
+      p.classList.toggle("closed");
+      p.classList.toggle("open");
+    }
+    document.getElementById("arcaneSealBtn").onclick = toggleArcaneMenu;
+
+    document.getElementById("menuCharEggBtn").onclick = () => {
+      toggleArcaneMenu();
+      openCharEggModal(state.activeCharKey);
+    };
+    const stageMiniEggBtn = document.getElementById("stageMiniEggBtn");
+    ["mousedown", "touchstart"].forEach((evt) => {
+      stageMiniEggBtn.addEventListener(evt, (e) => e.stopPropagation());
+    });
+    stageMiniEggBtn.onclick = (e) => {
+      e.stopPropagation();
+      openCharEggModal(state.activeCharKey);
+    };
+    const closeCharEgg = () => {
+      document.getElementById("charEggModal").classList.add("hidden");
+      document.getElementById("charEggModal").classList.remove("flex");
+    };
+    document.getElementById("closeCharEggModal").onclick = closeCharEgg;
+    document.getElementById("charEggModal").onclick = (e) => {
+      if (e.target.id === "charEggModal") closeCharEgg();
+    };
+
+    document.getElementById("menuAllianceBtn").onclick = () => {
+      toggleArcaneMenu();
+      state.particleMode = "alliance";
+      initParticles();
+      syncAllianceModalCharacters();
+      const m = document.getElementById("allianceModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      showToast("✦ 隐藏彩蛋已触发：双神结盟 · 金红双色粒子开启！");
+    };
+    const closeAlliance = () => {
+      document.getElementById("allianceModal").classList.add("hidden");
+      document.getElementById("allianceModal").classList.remove("flex");
+    };
+    document.getElementById("closeAllianceModal").onclick = closeAlliance;
+    document.getElementById("closeAllianceBtnBottom").onclick = closeAlliance;
+
+    document.getElementById("menuArtistCardBtn").onclick = () => {
+      toggleArcaneMenu();
+      const m = document.getElementById("artistCardModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+    document.getElementById("closeArtistCardModal").onclick = () => {
+      document.getElementById("artistCardModal").classList.add("hidden");
+      document.getElementById("artistCardModal").classList.remove("flex");
+    };
+
+    document.getElementById("menuThemeCycleBtn").onclick = () => {
+      const idx = THEME_LIST.findIndex((t) => t.id === state.theme);
+      const next = THEME_LIST[(idx + 1) % THEME_LIST.length];
+      applyTheme(next.id);
+      showToast(`画境滤镜已切换至「${next.label}」`);
+    };
+
+    // Admin Login & Logout
+    document.getElementById("closeAdminLoginModal").onclick = () => {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+      document.getElementById("adminLoginModal").classList.remove("flex");
+    };
+
+    document.getElementById("adminLoginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const u = document.getElementById("adminUserInput").value.trim();
+      const p = document.getElementById("adminPassInput").value.trim();
+      const submitBtn = document.getElementById("adminLoginSubmitBtn");
+
+      if (CLOUD_ENABLED && sb) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "验证中...";
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email: u, password: p });
+          if (error) {
+            showToast("云端登录失败：请核对管理员邮箱与密码", "error");
+            return;
+          }
+          state.isAdmin = true;
+        } catch (err) {
+          console.error("Login error:", err);
+          showToast("无法连接云端，请检查 Project URL 和网络", "error");
+          return;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "验证进入后台 ✦";
+        }
+      } else {
+        if (u.toLowerCase() === "zeoki" && p === "888888") {
+          state.isAdmin = true;
+        } else {
+          showToast("账号或密码错误（本地演示默认 zeoki / 888888）", "error");
+          return;
+        }
+      }
+
+      document.getElementById("adminLoginModal").classList.add("hidden");
+      document.getElementById("adminLoginModal").classList.remove("flex");
+      document.getElementById("adminPassInput").value = "";
+      updateAdminVisibilityUI();
+      openAdminGate();
+      showToast("欢迎回来，Zeoki ✦");
+    };
+
+    const closeAdminDash = () => {
+      resetArtworkForm();
+      document.getElementById("adminDashboardModal").classList.add("hidden");
+      document.getElementById("adminDashboardModal").classList.remove("flex");
+    };
+    document.getElementById("closeAdminDashboard").onclick = closeAdminDash;
+    document.getElementById("adminLogoutBtn").onclick = async () => {
+      try {
+        if (CLOUD_ENABLED && sb) await sb.auth.signOut();
+      } catch (err) {
+        console.error("Sign out error:", err);
+      }
+      state.isAdmin = false;
+      updateAdminVisibilityUI();
+      closeAdminDash();
+      showToast("已退出后台管理");
+    };
+
+    // Switch Admin Tabs
+    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+          b.style.borderColor = "transparent";
+          b.style.color = "var(--text-secondary)";
+        });
+        btn.style.borderColor = "var(--accent-main)";
+        btn.style.color = "var(--accent-main)";
+        document.getElementById("adminTabArtworks").classList.toggle("hidden", tab !== "artworks");
+        document.getElementById("adminTabCharacters").classList.toggle("hidden", tab !== "characters");
+        document.getElementById("adminTabComments").classList.toggle("hidden", tab !== "comments");
+        document.getElementById("adminTabProfile").classList.toggle("hidden", tab !== "profile");
+        if (tab === "characters") loadAdminCharacterForm(state.adminEditCharKey);
+      };
+    });
+
+    /* --- Tab 1: Artwork Publish & Edit --- */
+    function resetArtworkForm() {
+      state.editingArtworkId = null;
+      state.uploadedFile = null;
+      state.uploadedBase64 = "";
+      document.getElementById("artworkUploadForm").reset();
+      document.getElementById("artworkFormTitle").textContent = "✦ 发布新作品";
+      document.getElementById("artworkEditHint").classList.add("hidden");
+      document.getElementById("artworkSubmitBtn").textContent = "发布至画卷 ✦";
+      document.getElementById("cancelEditArtworkBtn").classList.add("hidden");
+    }
+
+    function startEditArtwork(artId) {
+      const art = state.artworks.find((a) => a.id === artId);
+      if (!art) return;
+      state.editingArtworkId = artId;
+      state.uploadedFile = null;
+      state.uploadedBase64 = "";
+
+      document.getElementById("artTitleInput").value = art.title || "";
+      document.getElementById("artCategoryInput").value = art.category || "其他创作";
+      document.getElementById("artUrlInput").value = art.imageUrl && !art.imageUrl.startsWith("data:") ? art.imageUrl : "";
+      document.getElementById("artFileInput").value = "";
+      document.getElementById("artDescInput").value = art.description || "";
+      document.getElementById("artSecretInput").value = art.secretText || "";
+
+      document.getElementById("artworkFormTitle").textContent = `✎ 正在编辑：${art.title}`;
+      document.getElementById("artworkEditHint").classList.remove("hidden");
+      document.getElementById("artworkSubmitBtn").textContent = "保存修改 ✦";
+      document.getElementById("cancelEditArtworkBtn").classList.remove("hidden");
+
+      document.getElementById("adminDashboardScrollArea").scrollTo({ top: 0, behavior: "smooth" });
+      showToast("已载入作品信息，修改后点击保存即可 ✦");
+    }
+
+    document.getElementById("cancelEditArtworkBtn").onclick = () => {
+      resetArtworkForm();
+      showToast("已取消编辑");
+    };
+
+    document.getElementById("artFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.uploadedFile = file;
+      showToast("已选择图片，点击提交将自动优化上传 ✦");
+    };
+
+    document.getElementById("artworkUploadForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("artTitleInput").value.trim();
+      const category = document.getElementById("artCategoryInput").value;
+      const urlVal = document.getElementById("artUrlInput").value.trim();
+      const description = document.getElementById("artDescInput").value.trim();
+      const secretText = document.getElementById("artSecretInput").value.trim();
+      const submitBtn = document.getElementById("artworkSubmitBtn");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "正在保存...";
+
+      try {
+        let finalImgUrl = "";
+        if (state.uploadedFile) {
+          finalImgUrl = await uploadImageToCloudOrBase64(state.uploadedFile, 1200, 0.86);
+        } else if (urlVal) {
+          finalImgUrl = urlVal;
+        }
+
+        if (state.editingArtworkId) {
+          const art = state.artworks.find((a) => a.id === state.editingArtworkId);
+          if (art) {
+            art.title = title;
+            art.category = category;
+            art.description = description;
+            art.secretText = secretText;
+            if (finalImgUrl) art.imageUrl = finalImgUrl;
+
+            await cloudUpsertArtwork(art);
+
+            if (art.id === "oc-loersia" || art.id === "oc-wanglin") {
+              const cKey = art.id === "oc-loersia" ? "loersia" : "wanglin";
+              state.characters[cKey].imageUrl = art.imageUrl;
+              await cloudSaveSetting("characters", state.characters);
+            }
+          }
+          resetArtworkForm();
+          saveLocalState();
+          renderHeroCharacter(state.activeCharKey, false);
+          renderGallery();
+          renderDerivativeGallery();
+          renderAdminArtworks();
+          showToast("作品修改已保存 ✦");
+        } else {
+          if (!finalImgUrl) {
+            showToast("请先选择本地图片或输入图片链接", "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "发布至画卷 ✦";
+            return;
+          }
+          const newArt = {
+            id: "art-" + Date.now(),
+            title,
+            category,
+            imageUrl: finalImgUrl,
+            description,
+            secretText,
+            likes: 0,
+            createdAt: Date.now()
+          };
+          await cloudUpsertArtwork(newArt);
+          state.artworks.unshift(newArt);
+          resetArtworkForm();
+          saveLocalState();
+          renderGallery();
+          renderDerivativeGallery();
+          renderAdminArtworks();
+          showToast("新作已发布至画卷 ✦");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("保存失败，请检查网络连接或云端权限", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = state.editingArtworkId ? "保存修改 ✦" : "发布至画卷 ✦";
+      }
+    };
+
+    function renderAdminArtworks() {
+      const el = document.getElementById("adminArtworksList");
+      el.innerHTML = state.artworks.map((a) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${a.imageUrl}" alt="" class="w-12 h-12 rounded-lg object-cover bg-black shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-serif-sc truncate">${escapeHtml(a.title)}</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">${escapeHtml(a.category)} · ❤️ ${a.likes || 0}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-edit-art="${a.id}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background: var(--accent-soft); color: var(--accent-main); border: 1px solid var(--border-subtle);">编辑</button>
+            <button data-del-art="${a.id}" class="px-2.5 py-1 rounded-lg text-xs text-white cursor-pointer" style="background: #b81424;">删除</button>
+          </div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-edit-art]").forEach((btn) => {
+        btn.onclick = () => startEditArtwork(btn.dataset.editArt);
+      });
+
+      el.querySelectorAll("[data-del-art]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!(await showConfirm("确定要删除这幅作品吗？"))) return;
+          const delId = btn.dataset.delArt;
+          if (CLOUD_ENABLED && sb) {
+            const { error } = await sb.from("artworks").delete().eq("id", delId);
+            if (error) { showToast("云端删除失败", "error"); return; }
+          }
+          if (state.editingArtworkId === delId) resetArtworkForm();
+          state.artworks = state.artworks.filter((a) => a.id !== delId);
+          saveLocalState();
+          renderGallery();
+          renderDerivativeGallery();
+          renderAdminArtworks();
+          showToast("作品已删除");
+        };
+      });
+    }
+
+    /* --- Tab 2: Featured Characters Editor (洛尔西亚 / 妄林) --- */
+    function loadAdminCharacterForm(charKey) {
+      state.adminEditCharKey = charKey;
+      state.charUploadedFile = null;
+      state.charUploadedBase64 = "";
+      const c = state.characters[charKey];
+
+      const btnL = document.getElementById("adminSelectLoersiaBtn");
+      const btnW = document.getElementById("adminSelectWanglinBtn");
+      if (charKey === "loersia") {
+        btnL.style.cssText = "background: linear-gradient(135deg, #f5d061, #c99a2e); color: #090a10;";
+        btnW.style.cssText = "background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-subtle);";
+      } else {
+        btnW.style.cssText = "background: linear-gradient(135deg, #ff3347, #8a0a18); color: #fff;";
+        btnL.style.cssText = "background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-subtle);";
+      }
+
+      document.getElementById("charPreviewImg").src = c.imageUrl;
+      document.getElementById("charFileInput").value = "";
+      document.getElementById("charUrlInput").value = c.imageUrl && !c.imageUrl.startsWith("data:") ? c.imageUrl : "";
+      document.getElementById("charNameInput").value = c.name || "";
+      document.getElementById("charRealmInput").value = c.realmTag || "";
+      document.getElementById("charEnNameInput").value = c.enName || "";
+      document.getElementById("charLoreInput").value = (c.loreParagraphs || []).join("\n\n");
+      document.getElementById("charSecretTitleInput").value = c.secretTitle || "";
+      document.getElementById("charSecretTextInput").value = c.secretText || "";
+    }
+
+    document.getElementById("adminSelectLoersiaBtn").onclick = () => loadAdminCharacterForm("loersia");
+    document.getElementById("adminSelectWanglinBtn").onclick = () => loadAdminCharacterForm("wanglin");
+
+    document.getElementById("charFileInput").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.charUploadedFile = file;
+      try {
+        const preview = await compressImageFile(file, 600, 0.8);
+        document.getElementById("charPreviewImg").src = preview;
+        showToast("已选择主角立绘，点击保存即可上传生效 ✦");
+      } catch {
+        showToast("立绘预览失败，请重试", "error");
+      }
+    };
+
+    document.getElementById("characterEditForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const key = state.adminEditCharKey;
+      const c = state.characters[key];
+      const btn = document.getElementById("charSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "保存中...";
+
+      try {
+        const newName = document.getElementById("charNameInput").value.trim();
+        const newRealm = document.getElementById("charRealmInput").value.trim();
+        const newEn = document.getElementById("charEnNameInput").value.trim();
+        const rawLore = document.getElementById("charLoreInput").value;
+        const paragraphs = rawLore.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+        const newSecretTitle = document.getElementById("charSecretTitleInput").value.trim();
+        const newSecretText = document.getElementById("charSecretTextInput").value.trim();
+        const urlVal = document.getElementById("charUrlInput").value.trim();
+
+        c.name = newName || c.name;
+        c.realmTag = newRealm || c.realmTag;
+        c.enName = newEn || c.enName;
+        c.loreParagraphs = paragraphs.length ? paragraphs : c.loreParagraphs;
+        c.secretTitle = newSecretTitle || c.secretTitle;
+        c.secretText = newSecretText;
+
+        if (state.charUploadedFile) {
+          c.imageUrl = await uploadImageToCloudOrBase64(state.charUploadedFile, 1280, 0.88);
+        } else if (urlVal) {
+          c.imageUrl = urlVal;
+        }
+
+        await cloudSaveSetting("characters", state.characters);
+
+        const art = state.artworks.find((a) => a.id === c.id);
+        if (art) {
+          art.title = `${c.name} · ${c.realmTag.split("·").pop().trim()}`;
+          art.imageUrl = c.imageUrl;
+          art.description = c.loreParagraphs.join("\n\n");
+          art.secretText = c.secretText;
+          await cloudUpsertArtwork(art);
+        }
+
+        state.charUploadedFile = null;
+        saveLocalState();
+        renderHeroCharacter(state.activeCharKey, false);
+        renderGallery();
+        renderAdminArtworks();
+        syncAllianceModalCharacters();
+        showToast(`已保存「${c.name}」的资料与立绘 ✦`);
+      } catch (err) {
+        console.error(err);
+        showToast("主角保存失败，请检查云端连接", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "保存主角设定 ✦";
+      }
+    };
+
+    /* --- Tab 3: Comments --- */
+    function renderAdminComments() {
+      const el = document.getElementById("adminCommentsList");
+      if (state.comments.length === 0) {
+        el.innerHTML = `<div class="text-center py-8 text-xs" style="color: var(--text-secondary);">暂无访客留墨</div>`;
+        return;
+      }
+      el.innerHTML = state.comments.map((c) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl" style="background: var(--bg-secondary); border: 1px solid var(--border-subtle);">
+          <div class="min-w-0">
+            <div class="text-xs font-medium mb-1" style="color: var(--accent-main);">${escapeHtml(c.nickname || "路过的旅人")}</div>
+            <p class="text-xs leading-relaxed">${escapeHtml(c.content)}</p>
+          </div>
+          <button data-del-cmt="${c.id}" class="px-2.5 py-1 rounded-lg text-xs text-white shrink-0 cursor-pointer" style="background: #b81424;">删除</button>
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-del-cmt]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!(await showConfirm("确定要删除这条评论吗？"))) return;
+          const delId = btn.dataset.delCmt;
+          if (CLOUD_ENABLED && sb) {
+            const { error } = await sb.from("comments").delete().eq("id", delId);
+            if (error) { showToast("云端删除失败", "error"); return; }
+          }
+          state.comments = state.comments.filter((c) => c.id !== delId);
+          saveLocalState();
+          renderAdminComments();
+          renderGallery();
+          renderDerivativeGallery();
+          showToast("评论已删除");
+        };
+      });
+    }
+
+    /* --- Tab 4: Profile --- */
+    document.getElementById("profileForm").onsubmit = async (e) => {
+      e.preventDefault();
+      state.profile = {
+        name: document.getElementById("profileNameInput").value.trim(),
+        bio: document.getElementById("profileBioInput").value.trim(),
+        email: document.getElementById("profileEmailInput").value.trim()
+      };
+      try {
+        await cloudSaveSetting("profile", state.profile);
+        saveLocalState();
+        renderProfile();
+        showToast("画手资料已更新 ✦");
+      } catch {
+        showToast("资料保存失败，请检查云端连接", "error");
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+       9. BOOTSTRAP & EVENT WIRING
+       -------------------------------------------------------------------------- */
+    document.getElementById("copyEmailHeaderBtn").onclick = copyEmailToClipboard;
+    document.getElementById("copyEmailCardBtn").onclick = copyEmailToClipboard;
+    document.getElementById("switchLoersiaBtn").onclick = () => renderHeroCharacter("loersia", true);
+    document.getElementById("switchWanglinBtn").onclick = () => renderHeroCharacter("wanglin", true);
+    document.getElementById("btnLayoutMasonry").onclick = () => { state.layoutMode = "masonry"; updateLayoutButtons(); };
+    document.getElementById("btnLayoutGrid").onclick = () => { state.layoutMode = "grid"; updateLayoutButtons(); };
+    document.getElementById("closeArtworkModal").onclick = closeArtworkModal;
+    document.getElementById("artworkModal").onclick = (e) => { if (e.target.id === "artworkModal") closeArtworkModal(); };
+
+    document.getElementById("closeHeroSecretBtn").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("heroSecretOverlay").classList.remove("revealed");
+    };
+    document.getElementById("closeModalSecretBtn").onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById("modalSecretOverlay").classList.remove("revealed");
+    };
+
+    // Admin-Only Quick Portrait Import & Blend Toggle
+    const heroImportToolbar = document.getElementById("heroImportToolbar");
+    ["mousedown", "touchstart", "click"].forEach((evt) => {
+      heroImportToolbar.addEventListener(evt, (e) => e.stopPropagation());
+    });
+
+    const heroLocalFileInput = document.getElementById("heroLocalFileInput");
+    document.getElementById("heroImportBtn").onclick = () => {
+      heroLocalFileInput.value = "";
+      heroLocalFileInput.click();
+    };
+
+    heroLocalFileInput.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        showToast("正在上传立绘...");
+        const imgUrl = await uploadImageToCloudOrBase64(file, 1280, 0.88);
+        const key = state.activeCharKey;
+        state.characters[key].imageUrl = imgUrl;
+
+        await cloudSaveSetting("characters", state.characters);
+        const art = state.artworks.find((a) => a.id === state.characters[key].id);
+        if (art) {
+          art.imageUrl = imgUrl;
+          await cloudUpsertArtwork(art);
+        }
+
+        saveLocalState();
+        renderHeroCharacter(key, false);
+        renderGallery();
+        syncAllianceModalCharacters();
+        showToast(`已更新「${state.characters[key].name}」立绘 ✦`);
+      } catch {
+        showToast("立绘上传失败，请重试", "error");
+      }
+    };
+
+    document.getElementById("heroBlendToggleBtn").onclick = (e) => {
+      state.blendEnabled = !state.blendEnabled;
+      const imgEl = document.getElementById("heroPortraitImg");
+      imgEl.classList.toggle("portrait-blend-off", !state.blendEnabled);
+      e.currentTarget.innerHTML = `<span>黑底融合: ${state.blendEnabled ? "开" : "关"}</span>`;
+      showToast(state.blendEnabled ? "已开启黑底柔光融合 ✦" : "已关闭黑底融合，显示原图");
+    };
+
+    // Admin-Only Quick Derivative Import
+    const quickDerivFileInput = document.getElementById("quickDerivFileInput");
+    document.getElementById("quickDerivImportBtn").onclick = () => {
+      quickDerivFileInput.value = "";
+      quickDerivFileInput.click();
+    };
+    quickDerivFileInput.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const targetCat = state.activeDerivativeTab === "全部衍生" ? "双神互动" : state.activeDerivativeTab;
+      try {
+        showToast("正在上传衍生图...");
+        const imgUrl = await uploadImageToCloudOrBase64(file, 1200, 0.86);
+        const cleanName = file.name.replace(/\.[^.]+$/, "") || `${targetCat}新作`;
+
+        const newArt = {
+          id: "deriv-" + Date.now(),
+          title: cleanName,
+          category: targetCat,
+          imageUrl: imgUrl,
+          description: `由 Zeoki 发布的「${targetCat}」作品。`,
+          secretText: "你可以在 Zeoki 后台随时编辑并配上专属暗格秘闻 ✦",
+          likes: 0,
+          createdAt: Date.now()
+        };
+        await cloudUpsertArtwork(newArt);
+        state.artworks.unshift(newArt);
+        saveLocalState();
+        renderDerivativeGallery();
+        renderGallery();
+        showToast(`已上传至「${targetCat}」✦`);
+      } catch {
+        showToast("衍生图上传失败，请重试", "error");
+      }
+    };
+
+    // Attach Long-Press Secret Chamber
+    attachLongPress(
+      document.getElementById("heroPortraitHoldArea"),
+      document.getElementById("heroHoldRingWrap"),
+      document.getElementById("heroHoldCircle"),
+      document.getElementById("heroHoldPercent"),
+      document.getElementById("heroSecretOverlay"),
+      "✦ 角色暗格秘闻已开启"
+    );
+
+    attachLongPress(
+      document.getElementById("modalHoldArea"),
+      document.getElementById("modalHoldRingWrap"),
+      document.getElementById("modalHoldCircle"),
+      document.getElementById("modalHoldPercent"),
+      document.getElementById("modalSecretOverlay"),
+      "✦ 作品暗格已开启"
+    );
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    async function bootApp() {
+      // 1. 立即渲染基础界面与动画，避免等待网络导致按钮点不动
+      if (!CLOUD_ENABLED) {
+        const hasDerivatives = state.artworks.some((a) => DERIVATIVE_CAT_SET.has(a.category));
+        if (!hasDerivatives) {
+          const starterDerivs = DEFAULT_ARTWORKS.filter((a) => DERIVATIVE_CAT_SET.has(a.category));
+          state.artworks.push(...starterDerivs);
+          saveLocalState();
+        }
+      }
+
+      updateAdminVisibilityUI();
+      renderProfile();
+      renderCategories();
+      renderDerivativeTabs();
+      updateLayoutButtons();
+      renderDerivativeGallery();
+      renderGallery();
+      syncAllianceModalCharacters();
+      resizeCanvas();
+      renderHeroCharacter("loersia", true);
+      animateParticles();
+
+      // 2. 后台异步拉取 Supabase 云端数据并刷新界面
+      if (CLOUD_ENABLED && sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          state.isAdmin = Boolean(data && data.session);
+          await loadCloudData();
+          updateAdminVisibilityUI();
+          renderProfile();
+          renderDerivativeGallery();
+          renderGallery();
+          syncAllianceModalCharacters();
+          renderHeroCharacter(state.activeCharKey, false);
+        } catch (err) {
+          console.error("Cloud init error:", err);
+          showToast("云端连接较慢，已先展示本地内容", "error");
+        }
+      }
+
+      if (window.location.hash === "#admin") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        openAdminGate();
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
